@@ -1,0 +1,163 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mi lectura bíblica</title><link rel="apple-touch-icon" sizes="180x180" href="lectura-azul.png"><link rel="icon" href="lectura-azul.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 16px;max-width:740px;background:#f7f6fa;color:#292238;font:16px system-ui;--card:white;--line:#ece9f2;--accent:#694499}
+header,section,aside,label,article,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font:bold 24px Georgia;margin-bottom:24px}svg{vertical-align:middle;color:var(--accent)}button,input,select,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button,input,select{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}main,section,aside{background:var(--card);padding:20px;border-radius:20px;margin:16px 0}main{position:relative;overflow:hidden;background:linear-gradient(120deg,#412763,#8057a6);color:white;padding:25px}main svg{position:absolute;right:0;bottom:0;width:100%;pointer-events:none}main div{position:relative}h1{font: bold 34px Georgia;margin:13px 0 22px}small{font-size:13px;opacity:.8}main a{display:inline-block;background:white;color:#49276c;padding:12px 16px;border-radius:12px;font-weight:600}label{justify-content:start;margin-top:18px}input[type=checkbox]{width:23px;height:23px;accent-color:#8860b6;flex:none}section{display:block}progress{width:100%;height:12px;accent-color:#8856b6;margin:12px 0}nav{margin:24px 0 12px}article{padding:12px;background:var(--card);border-bottom:1px solid var(--line)}article a{flex:1;padding:4px 10px;border-left:4px solid var(--c)}article small{display:block;margin-top:4px}.late{color:#ce4555}#list{border-radius:16px;overflow:hidden}aside{flex-wrap:wrap;font-size:14px}footer{text-align:center;padding:20px;font-size:13px;opacity:.8}body.dark{color-scheme:dark;background:#16141b;color:#eeeaf5;--card:#26232e;--line:#40384e;--accent:#caabfc}button:hover,a:hover{opacity:.8}
+#art{position:absolute;inset:0 0 0 auto;width:53%;mask-image:linear-gradient(90deg,transparent,#000 35%)}#art svg{width:100%;height:100%}#hero{width:55%}main{padding:22px}main svg{object-fit:cover}
+@media(max-width:570px){main{padding:0}#art{position:relative;width:100%;height:clamp(140px,46vw,220px);mask-image:linear-gradient(black 84%,transparent)}#hero{width:100%;padding:8px 20px 18px}h1{margin:6px 0 14px}}
+dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card);color:inherit;padding:24px}dialog::backdrop{background:#20153099}dialog input{width:100%;margin:14px 0}#apply,#share{background:#674599;color:white}#actions{display:flex;justify-content:space-between;gap:8px;font-size:14px}#actions button{flex:1}aside{margin-bottom:8px}
+#choice button{display:block;width:100%;margin-top:12px}#keep{background:#674599;color:white}input[type=checkbox]:disabled{cursor:not-allowed;opacity:.45}aside{padding:14px 16px}aside div:last-child{text-align:right}@media(max-width:500px){aside{font-size:13px;padding:12px}}#overview{padding:16px} 
+.pair{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.timeline{position:relative;margin:12px 4px;font-size:13px;--goalColor:#976007}
+.track{display:grid;grid-template-columns:7.5em minmax(36px,1fr) 5em;align-items:center;gap:12px;min-height:32px;--ink:var(--accent);--at:var(--real)}
+.track.goal{--ink:var(--goalColor);--at:var(--goal)}
+.track b{color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rail{height:5px;border-radius:8px;background:linear-gradient(to right,var(--ink) var(--at),#9690a84d var(--at));position:relative}
+.rail:before{content:"";position:absolute;left:var(--at);transform:translate(-50%,-50%);top:50%;width:11px;height:11px;background:var(--ink);border-radius:50%}
+.goal .rail{height:3px}
+.goal .rail:before{width:8px;height:8px;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+@media(min-width:660px){.track{grid-template-columns:8em 1fr 14em}}
+@media(max-width:365px){.track{gap:8px;font-size:12px}}
+.timeline .pair{position:relative}
+.full{display:none}
+.totals{border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.totals strong{color:#3972aa}.dark .totals strong{color:#9ecbff}
+.totals .ahead{color:#157050}.dark .totals .ahead{color:#77dfae}
+#behind{color:#b53649;padding:4px;border:0;font-weight:600}.dark #behind{color:#ffa0aa}
+@media(min-width:660px){.brief{display:none}.full{display:inline}}
+@media(max-width:365px){.timeline{font-size:11px}}
+
+.dark .timeline{--goalColor:#ffca70}
+.timeline>.pair{margin-top:7px;opacity:.78;font-size:12px}
+
+#overdue{padding:16px;width:min(94%,440px)}#overdue h2{font-size:18px;margin:0}#lateRows{max-height:60vh;overflow:auto;overscroll-behavior:contain;margin-top:10px}#lateRows article{padding:10px 0}#lateRows input{width:23px;margin:0 6px}body:has(#overdue[open]){overflow:hidden}#program{width:min(94%,560px);padding:16px;max-height:88vh;max-height:88dvh}#program[open]{display:flex;flex-direction:column;gap:12px}#planTitle{font-size:18px;margin:0}.scrollPlan{overflow:auto;overscroll-behavior:contain}#program nav{margin:12px 0}#program label{margin:0}#program input[type=checkbox]{width:23px;margin:0}#program article{padding:12px 4px}body:has(#program[open]){overflow:hidden}</style>
+<header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
+<dialog id=overdue aria-labelledby=lateHeading><div class=pair><h2 id=lateHeading>Lecturas atrasadas</h2><form method=dialog><button autofocus>Cerrar</button></form></div><div id=lateRows aria-live=polite></div></dialog>
+<dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=start>Fecha de inicio</label><input type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form></dialog>
+<dialog id=choice aria-labelledby=question><h2 id=question>¿Qué hacemos con las lecturas marcadas?</h2><p id=summary></p><button id=keep>Conservar las marcas</button><button id=resetPlan class=late>Reiniciar la lectura</button><button id=back>Cancelar</button></dialog>
+<section id=overview aria-label="Resumen del plan">
+<div id=stats></div>
+</section>
+<main><div id="art"></div><div id=hero></div></main>
+<button id=showPlan aria-haspopup="dialog" aria-controls="program" style="width:100%;padding:15px;color:var(--accent);font-weight:600">Ver programa de lectura</button>
+<dialog id=program aria-labelledby=planTitle>
+<div class=pair><h2 id=planTitle>Programa de lectura</h2><form method=dialog><button autofocus>Cerrar</button></form></div>
+<div class=scrollPlan>
+
+<div id=actions><button id=settings>Ajustes del plan</button><button id=share>Compartir app ↗</button></div>
+
+<nav><label for=filter>Mostrar</label><select id=filter aria-label="Filtrar lecturas"><option> Todas </option><option>Atrasadas</option><option selected>Pendientes</option><option>Leídas</option></select></nav>
+<p><small>Solo puedes marcar la primera lectura pendiente o desmarcar la última leída en el orden del programa.</small></p><div id=list></div><footer id=info>El progreso se guarda en este navegador.</footer>
+</div></dialog>
+<script src="art.js"></script><script src="plan.js"></script><script>
+const $=id=>document.getElementById(id),day=86400000,today=()=>{let d=new Date;return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
+let data=JSON.parse(localStorage.getItem('biblia364')||'null')||{date:new Date(today()).toISOString().slice(0,10),read:{},dark:matchMedia('(prefers-color-scheme: dark)').matches},now=today()
+$('start').value=data.date
+function save(){try{localStorage.setItem('biblia364',JSON.stringify(data))}catch{$('info').textContent='No se pudo guardar el progreso.'}render()}
+$('theme').onclick=()=>{data.dark=!data.dark;save()}
+const first=!localStorage.getItem('biblia364')
+function edit(initial){
+ $('heading').textContent=initial?'Configura tu plan':'Ajustes del plan'
+ $('start').value=data.date
+ $('notice').textContent=initial?'Elige cuándo empezar las 364 lecturas.':'Cambiar el inicio moverá todas las fechas. Podrás elegir qué hacer con tus marcas.'
+ $('cancel').textContent=initial?'Usar hoy':'Cancelar'
+ $('editor').showModal()
+}
+$('settings').onclick=()=>edit(false)
+$('cancel').onclick=()=>$('editor').close()
+$('dates').onsubmit=e=>{
+ e.preventDefault()
+ let value=$('start').value
+ if(value!==data.date){
+ let pretty=new Date(value).toLocaleDateString('es-ES',{dateStyle:'long',timeZone:'UTC'})
+ if(Object.values(data.read).some(Boolean)){
+   $('summary').textContent='El plan comenzará el '+pretty+'. Si reinicias, se borrarán todas las marcas.'
+   $('choice').showModal()
+   return
+ }
+ if(!confirm('¿Confirmas el inicio el '+pretty+'? Se calcularán todas las fechas desde ese día.'))return
+ data.date=value;save()
+ }
+ $('editor').close()
+}
+function finishChange(reset){
+ if(reset&&!confirm('¿Borrar todas las marcas y volver al 0 %? Esta acción no se puede deshacer.'))return
+ if(reset){data.read={};$('filter').selectedIndex=2}
+ data.date=$('start').value
+ save()
+ $('choice').close()
+ $('editor').close()
+}
+$('keep').onclick=()=>finishChange(false)
+$('resetPlan').onclick=()=>finishChange(true)
+$('back').onclick=()=>{$('choice').close();$('editor').close()}
+$('share').onclick=async()=>{
+ const url=location.protocol==='file:'?'https://mi-lectura-biblica-364.simplepony512.chatgpt.site/':new URL('.',location.href).href
+ if(navigator.share)try{await navigator.share({title:'Mi lectura bíblica',url});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);$('share').textContent='Enlace copiado';setTimeout(()=>$('share').textContent='Compartir app ↗',2500)}
+ catch{prompt('Copia el enlace de la app',url)}
+}
+$("filter").onchange=render
+window.addEventListener("pageshow",render)
+function limits(){
+ let next=plan.findIndex((_,i)=>!data.read[i])
+ let last=plan.length-1
+ while(last>=0&&!data.read[last])last--
+ return {next,last}
+}
+document.onchange=({target})=>{
+ if(target.type!=='checkbox')return
+ const i=Number(target.dataset.i),{next,last}=limits()
+ if(i<0||i!==(target.checked?next:last)){render();return}
+ data.read[i]=target.checked
+ save()
+}
+$('showPlan').onclick=()=>{
+ $('program').showModal()
+ render()
+ $('program').querySelector('.scrollPlan').scrollTop=0
+}
+function render(){
+document.body.classList.toggle('dark',data.dark);$('theme').textContent=data.dark?'☀':'☾'
+let base=Date.parse(data.date),d=(now-base)/day,r=data.read,n=plan.filter((_,i)=>r[i]).length,late=plan.filter((_,i)=>i<d&&!r[i]).length
+let date=(i,long=false)=>new Date(base+i*day).toLocaleDateString('es-ES',{timeZone:'UTC',day:'numeric',month:long?'long':'short',year:'numeric'})
+let url=i=>'https://www.jw.org/finder?wtlocale=S&bible='+plan[i][1]+'&srcid=share'
+const {next:j,last}=limits()
+let check=i=>'<input type=checkbox aria-label="'+plan[i][0]+'" data-i='+i+(r[i]?' checked':'')+(i===j||i===last?'':' disabled')+'>'
+
+$('art').innerHTML=scene(j<0?363:j)
+$('hero').innerHTML=n===364?'<h1>¡Completaste la Biblia!</h1>':'<small>'+(j===d?'HOY':j<d?'ATRASADA':'SIGUIENTE')+' · DÍA '+(j+1)+' DE 364<br>'+date(j,true)+'</small><h1>'+plan[j][0]+'</h1><a href="'+url(j)+'">Abrir en JW Library ↗</a><label>'+check(j)+(r[j]?'Leído':'Marcar como leído')+'</label>'
+const position=j<0?364:j
+const goal=Math.min(364,Math.max(0,d+1))
+const diff=n-goal, days=k=>k+(k===1?' día':' días')
+const state=n===364?'Plan completado':diff>0?days(diff)+' de adelanto':late?days(late)+' de atraso':d<0?'Por comenzar':diff<0?'Hoy pendiente':'Estás al día'
+function stamp(i){
+ const short=new Date(base+i*day).toLocaleDateString('es-ES',{timeZone:'UTC',day:'numeric',month:'short'})
+ return '<span class=brief>'+short+'</span><span class=full>'+date(i,true)+'</span>'
+}
+$('stats').innerHTML=`
+<div class=pair><strong>Mi progreso</strong><strong style="color:var(--accent)">${(100*n/364).toFixed(1).replace('.',',')} %</strong></div>
+<div class=timeline style="--real:${position/364*100}%;--goal:${goal/364*100}%">
+<div class=track><span>Voy en</span><div class=rail role=progressbar aria-label="Avance en orden" aria-valuenow="${position}" aria-valuemin="0" aria-valuemax="364"></div><b>${position?stamp(position-1):'Sin iniciar'}</b></div>
+<div class="track goal"><span>${d<0?'Empiezo el':d>363?'Meta final':'Debería ir en'}</span><div class=rail aria-hidden=true></div><b>${stamp(Math.max(0,goal-1))}</b></div>
+<div class=pair><span title="Inicio">Inicio · ${stamp(0)}</span><span title="Fin">Fin · ${stamp(363)}</span></div>
+</div>
+<div class="pair totals"><span>${n} de 364 lecturas</span>${late?'<button id=behind aria-haspopup=dialog>'+state+' ›</button>':'<strong class="'+(diff>0?'ahead':'')+'">'+state+'</strong>'}</div>`
+const rows=f=>plan.map(([title,id],i)=>{
+if(![true,i<d&&!r[i],!r[i],r[i]][f])return ''
+let b=+id.slice(0,2),color=['#bd95df','#9ac478','#6dbbb2','#82afd8','#bd95df','#efb25e','#f29879','#efbe41','#76b9ed','#ed939b','#bc998d'][[5,8,14,17,18,22,39,43,44,58,66].findIndex(v=>b<=v)]
+return '<article><a style="--c:'+color+'" href="'+url(i)+'"><b>'+title+'</b><small>'+date(i)+' · '+(r[i]?'Leído':i<d?'<strong class=late>Atrasada</strong>':i===d?'Hoy':'Próxima')+'</small></a>'+check(i)+'</article>'
+}).join('')||'<article>No hay lecturas en esta categoría.</article>'
+const popup=$('overdue')
+function refreshLate(){
+ $('lateRows').innerHTML=late?rows(1):'<p>¡Ya no tienes lecturas atrasadas!</p>'
+}
+if(late)$('behind').onclick=()=>{
+ refreshLate()
+ popup.showModal()
+ $('lateRows').scrollTop=0
+}
+if(popup.open)refreshLate()
+if($('program').open)$('list').innerHTML=rows($('filter').selectedIndex)
+}
+save();if(first)edit(true);setInterval(()=>{if(now!==today()){now=today();render()}},15000)
+</script></html>
