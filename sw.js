@@ -1,5 +1,5 @@
 // Incrementar VERSION en cada publicación que cambie la app.
-const VERSION='1.1.3'
+const VERSION='1.1.4'
 const prefix='lectura364-'
 const cacheName=prefix+VERSION
 const files=['index.html','art.js','plan.js','lectura-azul.png','manifest.webmanifest','192.png','512.png']
