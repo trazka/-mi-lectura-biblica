@@ -40,7 +40,34 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #stats .totals{min-height:26px}
 #stats .timeline{margin-top:0}
 #behind{padding:4px 0}
-#share{display:flex;align-items:center;justify-content:center;gap:6px;padding-inline:4px;min-height:44px}#share svg{color:inherit;flex:none}@media(max-width:380px){#actions button{font-size:13px;padding-inline:3px}}</style>
+#share{display:flex;align-items:center;justify-content:center;gap:6px;padding-inline:4px;min-height:44px}#share svg{color:inherit;flex:none}@media(max-width:380px){#actions button{font-size:13px;padding-inline:3px}}
+#program[open]{gap:10px}
+.tools,#tabs{display:flex;align-items:center}
+#program .tools button,#tabs button,#help{padding:0;background:transparent;color:var(--accent);border:0;width:40px;height:40px;flex:none}
+#program .tools form button{background:var(--line);border-radius:50%;color:inherit;width:34px;height:34px}
+#planTitle{flex:1;font-size:17px;letter-spacing:-.45px}
+#tabs{background:var(--line);padding:4px;border-radius:12px}
+.dark #tabs{background:#19171f}
+#tabs button{flex:1 0 auto;width:auto;font-size:13px;color:inherit;height:34px;border-radius:9px}
+#tabs button[aria-pressed=true]{background:#694499;color:white;font-weight:600}
+#help{float:right;position:relative}
+#hint{font-size:13px;margin:6px 0}
+#list{overflow:visible}
+#list h3{margin:0;line-height:40px;font-size:16px;color:var(--accent)}
+.dark #list h3{color:var(--c)}
+#program article{min-height:64px;padding:4px 12px;border-radius:0}
+#program article a{border:0;padding:5px 0}
+#program article.current{background:#f1e9ff;border:1px solid #9773bd;border-radius:13px}
+.dark #program article.current{background:#413254}
+.current small{color:var(--accent);opacity:1}
+#program article svg{opacity:.55;color:inherit}
+#program article input{appearance:none;border-radius:50%;border:2px solid var(--accent);padding:0}
+#program article input:checked{background:#694499;color:white}
+#program article input:checked:after{content:"✓";display:block;text-align:center;line-height:19px}
+#shareLabel:empty{display:none}
+#shareLabel{font-size:13px;text-align:center}
+@media(max-width:375px){#program{padding:10px}#tabs button{font-size:12px}#planTitle{font-size:15px}#program .tools button{width:34px}}
+</style>
 <header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
 <div hidden id=updateNotice role=status><div class=pair style="padding:12px;background:var(--card);border-radius:14px"><small id=updateMsg>Nueva versión disponible</small><button id=updateBtn style="background:#694499;color:white">Actualizar aplicación</button></div></div>
 <dialog id=overdue aria-labelledby=lateHeading><div class=pair><h2 id=lateHeading>Lecturas atrasadas</h2><form method=dialog><button autofocus>Cerrar</button></form></div><div id=lateRows aria-live=polite></div></dialog>
@@ -51,15 +78,17 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 </section>
 <main><div id="art"></div><div id=hero></div></main>
 <button id=showPlan aria-haspopup="dialog" aria-controls="program" style="width:100%;padding:15px;color:var(--accent);font-weight:600">Ver programa de lectura</button>
-<footer id=version>Versión 1.1.4</footer>
+<footer id=version>Versión 1.2.0</footer>
 <dialog id=program aria-labelledby=planTitle>
-<div class=pair><h2 id=planTitle>Programa de lectura</h2><form method=dialog><button autofocus>Cerrar</button></form></div>
-<div class=scrollPlan>
-
-<div id=actions><button id=settings>Ajustes del plan</button><button id=share><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></svg><span id=shareLabel aria-live=polite>Compartir app</span></button></div>
-
-<nav><label for=filter>Mostrar</label><select id=filter aria-label="Filtrar lecturas"><option> Todas </option><option>Atrasadas</option><option selected>Pendientes</option><option>Leídas</option></select></nav>
-<p><small>Solo puedes marcar la primera lectura pendiente o desmarcar la última leída en el orden del programa.</small></p><div id=list></div><footer id=info>El progreso se guarda en este navegador.</footer>
+<div class=tools><h2 id=planTitle>Programa de lectura</h2>
+<button id=settings aria-label="Ajustes del plan"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h4m4 0h8"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+<button id=share aria-label="Compartir app"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></svg></button>
+<form method=dialog><button aria-label="Cerrar" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
+<div id=shareLabel role=status></div>
+<div id=tabs role=group aria-label="Filtrar lecturas"><button data-f=2>Pendientes</button><button data-f=1>Atrasadas</button><button data-f=3>Leídas</button><button data-f=0>Todas</button></div>
+<div class=scrollPlan><button id=help aria-label="Cómo marcar las lecturas" aria-expanded=false><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+<p id=hint hidden>Marca la primera lectura pendiente o desmarca la última leída. El candado solo bloquea la casilla. Toca el título para abrir la lectura.</p>
+<div id=list></div><footer id=info>El progreso se guarda en este navegador.</footer>
 </div></dialog>
 <script src="art.js"></script><script src="plan.js"></script><script>
 const $=id=>document.getElementById(id),day=86400000,today=()=>{let d=new Date;return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
@@ -94,7 +123,7 @@ $('dates').onsubmit=e=>{
 }
 function finishChange(reset){
  if(reset&&!confirm('¿Borrar todas las marcas y volver al 0 %? Esta acción no se puede deshacer.'))return
- if(reset){data.read={};$('filter').selectedIndex=2}
+ if(reset){data.read={};filterIndex=2}
  data.date=$('start').value
  save()
  $('choice').close()
@@ -106,10 +135,20 @@ $('back').onclick=()=>{$('choice').close();$('editor').close()}
 $('share').onclick=async()=>{
  const url=location.protocol==='file:'?'https://mi-lectura-biblica-364.simplepony512.chatgpt.site/':new URL('.',location.href).href
  if(navigator.share)try{await navigator.share({title:'Mi lectura bíblica',url});return}catch(e){if(e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(url);$('shareLabel').textContent='Enlace copiado';setTimeout(()=>$('shareLabel').textContent='Compartir app',2500)}
+ try{await navigator.clipboard.writeText(url);$('shareLabel').textContent='Enlace copiado';setTimeout(()=>$('shareLabel').textContent='',2500)}
  catch{prompt('Copia el enlace de la app',url)}
 }
-$("filter").onchange=render
+let filterIndex=2
+$('tabs').onclick=e=>{
+ if(!e.target.dataset.f)return
+ filterIndex=Number(e.target.dataset.f)
+ render()
+ $('program').querySelector('.scrollPlan').scrollTop=0
+}
+$('help').onclick=()=>{
+ $('hint').hidden=!$('hint').hidden
+ $('help').setAttribute('aria-expanded',String(!$('hint').hidden))
+}
 window.addEventListener("pageshow",render)
 function limits(){
  let next=plan.findIndex((_,i)=>!data.read[i])
@@ -161,11 +200,16 @@ $('progressDetails').ontoggle=e=>{
  expanded=e.target.open
  try{localStorage.setItem('lectura364-expanded',expanded?'yes':'no')}catch{}
 }
-const rows=f=>plan.map(([title,id],i)=>{
+const rows=(f,group=false)=>{let previous;return plan.map(([title,id],i)=>{
 if(![true,i<d&&!r[i],!r[i],r[i]][f])return ''
 let b=+id.slice(0,2),color=['#bd95df','#9ac478','#6dbbb2','#82afd8','#bd95df','#efb25e','#f29879','#efbe41','#76b9ed','#ed939b','#bc998d'][[5,8,14,17,18,22,39,43,44,58,66].findIndex(v=>b<=v)]
-return '<article><a style="--c:'+color+'" href="'+url(i)+'"><b>'+title+'</b><small>'+date(i)+' · '+(r[i]?'Leído':i<d?'<strong class=late>Atrasada</strong>':i===d?'Hoy':'Próxima')+'</small></a>'+check(i)+'</article>'
+const heading=group&&previous!==b?'<h3 style="--c:'+color+'">'+(b===19?'Salmos':title.replace(/ [0-9]+[0-9–:]*$/,''))+'</h3>':''
+previous=b
+const control=group&&!r[i]&&i!==j?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':check(i)
+const short=new Date(base+i*day).toLocaleDateString('es-ES',{timeZone:'UTC',day:'numeric',month:'short'})
+return heading+'<article class="'+(i===j?'current':'')+'"><a style="--c:'+color+'" href="'+url(i)+'"><b>'+title+'</b><small title="'+date(i,true)+'">'+(group?short:date(i))+' · '+(r[i]?'Leído':i<d?'<strong class=late>Atrasada</strong>':i===d?'Hoy':'Próxima')+'</small></a>'+control+'</article>'
 }).join('')||'<article>No hay lecturas en esta categoría.</article>'
+}
 const popup=$('overdue')
 function refreshLate(){
  $('lateRows').innerHTML=late?rows(1):'<p>¡Ya no tienes lecturas atrasadas!</p>'
@@ -176,7 +220,10 @@ if(late)$('behind').onclick=()=>{
  $('lateRows').scrollTop=0
 }
 if(popup.open)refreshLate()
-if($('program').open)$('list').innerHTML=rows($('filter').selectedIndex)
+if($('program').open){
+ for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',Number(btn.dataset.f)===filterIndex)
+ $('list').innerHTML=rows(filterIndex,true)
+}
 }
 save();if(first)edit(true);setInterval(()=>{if(now!==today()){now=today();render()}},15000)
 if(location.protocol!=='file:' && 'serviceWorker' in navigator){
