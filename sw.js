@@ -1,24 +1,49 @@
-// Incrementar VERSION en cada publicación que cambie la app.
-const VERSION='1.2.3'
+// Generar los valores de cada versión con release.mjs.
+const VERSION='1.3.0'
+const assets={"index.html":"xeU2m4Awi3ffTX1awmLHGVxkemx6oZ0UW3vjlztKubw=","art.js":"T7tR+p0ubI5Opjz+HQnF7a5rfYloJXIEKkTFHltFImg=","plan.js":"cCL820M3bTyBfgHnnzowjscVe/r4N+HETPSm42/FlC0=","lectura-azul.png":"3O1W8+++tHCWajji0BBrLwMEUkt+VnnTuyiHZsFyuX4=","manifest.webmanifest":"DzhFsd0ZQv+q+RpljqzBgeblVxjgqI83EFjxjQLMSHs=","192.png":"w2lPEWuMLS/QN1StWACZfjY8mBQQPlVENlPJHAsOZy8=","512.png":"+6rT7cf8Dwg0D1KcHnduL5T8icQPRaXv3VT1/9mUwM8="}
 const prefix='lectura364-'
 const cacheName=prefix+VERSION
-const files=['index.html','art.js','plan.js','lectura-azul.png','manifest.webmanifest','192.png','512.png']
 const absolute=file=>new URL(file,self.registration.scope).href
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(cache=>
-  cache.addAll(files.map(file=>new Request(absolute(file),{cache:'reload'})))))
+const urls=Object.keys(assets).map(absolute)
+
+async function install(){
+ // Una descarga parcial nunca se escribe sobre la versión activa.
+ const responses=await Promise.all(Object.entries(assets).map(async ([file,expected])=>{
+   const response=await fetch(absolute(file),{cache:'no-store'})
+   if(response.status!==200||response.redirected)throw Error(file)
+   const hash=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())
+   if(btoa(String.fromCharCode(...new Uint8Array(hash)))!==expected)throw Error(file)
+   return response
+ }))
+ const cache=await caches.open(cacheName)
+ await Promise.all(responses.map((response,i)=>cache.put(urls[i],response)))
+}
+self.oninstall=e=>e.waitUntil(install())
 self.onactivate=e=>e.waitUntil((async()=>{
-  await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==cacheName).map(k=>caches.delete(k)))
-  await self.clients.claim()
+ await self.clients.claim()
+ const names=await caches.keys()
+ await Promise.all(names.filter(k=>k.startsWith(prefix)&&k!==cacheName).map(k=>caches.delete(k)))
 })())
 self.onmessage=e=>{
-  if(e.data==='activate')e.waitUntil(self.skipWaiting())
-  if(e.data==='version')e.source.postMessage({lecturaVersion:VERSION})
+ if(e.data==='activate')e.waitUntil(self.skipWaiting())
+ if(e.data==='version')e.waitUntil((async()=>{
+   const cache=await caches.open(cacheName)
+   const ready=(await Promise.all(urls.map(url=>cache.match(url)))).every(Boolean)
+   e.source.postMessage({lecturaVersion:VERSION,ready})
+ })())
 }
 self.onfetch=e=>{
-  if(e.request.method!=='GET')return
-  const url=new URL(e.request.url)
-  url.search=''
-  const key=url.href===absolute('./')?absolute('index.html'):url.href
-  if(!files.some(f=>absolute(f)===key))return
-  e.respondWith(caches.open(cacheName).then(async cache=>(await cache.match(key))||fetch(e.request)))
+ if(e.request.method!=='GET')return
+ const url=new URL(e.request.url)
+ url.search=''
+ url.hash=''
+ const key=url.href===absolute('./')?absolute('index.html'):url.href
+ if(!urls.includes(key))return
+ e.respondWith(caches.open(cacheName).then(async cache=>{
+   const hit=await cache.match(key)
+   if(hit)return hit
+   const response=await fetch(key,{cache:'reload'})
+   if(response.ok)await cache.put(key,response.clone()).catch(()=>{})
+   return response
+ }))
 }

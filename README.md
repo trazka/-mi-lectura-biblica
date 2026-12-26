@@ -10,4 +10,8 @@ El progreso se guarda en cada navegador y dirección web por separado. Al abrir 
 
 Abre la página por HTTPS y espera a que aparezca «Disponible sin conexión». Los enlaces externos quedan fuera de la descarga. El ZIP abierto como archivo local no recibe actualizaciones automáticas.
 
-Para cada publicación cambia VERSION en sw.js y la versión inicial del pie de index.html. Incluye cualquier recurso nuevo en files. El aviso aparece cuando la descarga termina y se puede aplicar al cerrar los diálogos.
+Para cada publicación, ejecuta `node release.mjs 1.3.1` con un número nuevo. Incluye los nuevos recursos en release.mjs. Publica los archivos y sw.js juntos. La app verifica cada descarga antes de activarla.
+
+En Programa de lectura → Ajustes → Configuración puedes buscar actualizaciones o exportar un respaldo JSON. En un dispositivo nuevo puedes importarlo desde la configuración inicial. El archivo incluye la fecha, las marcas y el tema. El almacenamiento depende del navegador. Guarda una copia antes de eliminar la app o los datos del sitio.
+
+Para probar con Playwright y el historial Git completo, ejecuta desde la raíz `node tests/offline.cjs chromium` o `node tests/offline.cjs webkit`. BROWSER_PATH permite elegir el ejecutable. El ensayo usa un perfil temporal, la versión 1.2.3 y el directorio de GitHub Pages simulado en localhost. WebKit se prueba cortando las conexiones al servidor y Chromium también con el navegador sin red.

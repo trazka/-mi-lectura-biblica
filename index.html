@@ -1,4 +1,4 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><title>Mi lectura bíblica</title><link rel="apple-touch-icon" sizes="180x180" href="lectura-azul.png"><link rel="icon" href="lectura-azul.png">
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi lectura"><title>Mi lectura bíblica</title><link rel="apple-touch-icon" sizes="180x180" href="lectura-azul.png"><link rel="icon" href="lectura-azul.png">
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:0 16px 24px;max-width:740px;background:#f7f6fa;color:#292238;font:16px system-ui;--card:white;--line:#ece9f2;--accent:#694499}
 header,section,aside,label,article,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font:bold clamp(19px,6vw,24px) Georgia;position:sticky;top:0;z-index:10;background:inherit;padding:12px 16px;margin:0 -16px}html{scroll-padding-top:84px;overscroll-behavior-y:none}svg{vertical-align:middle;color:var(--accent)}button,input,select,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button,input,select{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}main,section,aside{background:var(--card);padding:20px;border-radius:20px;margin:16px 0}main{position:relative;overflow:hidden;background:linear-gradient(120deg,#412763,#8057a6);color:white;padding:25px}main svg{position:absolute;right:0;bottom:0;width:100%;pointer-events:none}main div{position:relative}h1{font: bold 34px Georgia;margin:13px 0 22px}small{font-size:13px;opacity:.8}main a{display:inline-block;background:white;color:#49276c;padding:12px 16px;border-radius:12px;font-weight:600}label{justify-content:start;margin-top:18px}input[type=checkbox]{width:23px;height:23px;accent-color:#8860b6;flex:none}section{display:block}progress{width:100%;height:12px;accent-color:#8856b6;margin:12px 0}nav{margin:24px 0 12px}article{padding:12px;background:var(--card);border-bottom:1px solid var(--line)}article a{flex:1;padding:4px 10px;border-left:4px solid var(--c)}article small{display:block;margin-top:4px}.late{color:#ce4555}#list{border-radius:16px;overflow:hidden}aside{flex-wrap:wrap;font-size:14px}footer{text-align:center;padding:20px;font-size:13px;opacity:.8}body.dark{color-scheme:dark;background:#16141b;color:#eeeaf5;--card:#26232e;--line:#40384e;--accent:#caabfc}button:hover,a:hover{opacity:.8}
@@ -76,18 +76,31 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #ahead h2{margin:0;font-size:20px}
 #ahead a,#ahead button{display:block;text-align:center;width:100%;padding:12px;border-radius:12px}
 #ahead a{background:#694499;color:white;margin:16px 0 8px}
+#editor{max-height:88dvh;overflow:auto}#editor h2{margin-top:0}
+#extras{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px;font-size:14px}
+#extras button{min-height:44px}#extras small:empty{display:none}
 </style>
 <header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
 <div hidden id=updateNotice role=status><div class=pair style="padding:12px;background:var(--card);border-radius:14px"><small id=updateMsg>Nueva versión disponible</small><button id=updateBtn style="background:#694499;color:white">Actualizar aplicación</button></div></div>
 <dialog id=overdue aria-labelledby=lateHeading><div class=pair><h2 id=lateHeading>Lecturas atrasadas</h2><form method=dialog><button autofocus>Cerrar</button></form></div><div id=lateRows aria-live=polite></div></dialog>
-<dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=start>Fecha de inicio</label><input type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form></dialog>
+<dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=start>Fecha de inicio</label><input type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form>
+<div id=extras>
+<b>Respaldo del plan</b>
+<button id=exportPlan>Exportar respaldo</button>
+<button id=importPlan>Importar respaldo</button>
+<input hidden type=file id=filePlan accept=".json,application/json">
+<b>Aplicación</b>
+<small id=installed>Versión 1.3.0</small>
+<button id=checkUpdates>Buscar actualizaciones</button>
+<small id=checkStatus role=status></small>
+</div></dialog>
 <dialog id=choice aria-labelledby=question><h2 id=question>¿Qué hacemos con las lecturas marcadas?</h2><p id=summary></p><button id=keep>Conservar las marcas</button><button id=resetPlan class=late>Reiniciar la lectura</button><button id=back>Cancelar</button></dialog>
 <section id=overview aria-label="Resumen del plan">
 <div id=stats></div>
 </section>
 <main><div id="art"></div><div id=hero></div></main>
 <button id=showPlan aria-haspopup="dialog" aria-controls="program" style="width:100%;padding:15px;color:var(--accent);font-weight:600">Ver programa de lectura</button>
-<footer id=version>Versión 1.2.3</footer>
+<footer id=version>Versión 1.3.0</footer>
 <dialog id=ahead aria-labelledby=aheadTitle aria-describedby=aheadText>
 <h2 id=aheadTitle></h2><p id=aheadText>Aún tienes lecturas anteriores pendientes. ¿Quieres leer esta primero?</p>
 <small>Tu progreso no cambiará.</small>
@@ -112,7 +125,8 @@ function save(){try{localStorage.setItem('biblia364',JSON.stringify(data))}catch
 $('theme').onclick=()=>{data.dark=!data.dark;save()}
 const first=!localStorage.getItem('biblia364')
 function edit(initial){
- $('heading').textContent=initial?'Configura tu plan':'Ajustes del plan'
+ $('exportPlan').hidden=initial
+ $('heading').textContent=initial?'Configura tu plan':'Configuración'
  $('start').value=data.date
  $('notice').textContent=initial?'Elige cuándo empezar las 364 lecturas.':'Cambiar el inicio moverá todas las fechas. Podrás elegir qué hacer con tus marcas.'
  $('cancel').textContent=initial?'Usar hoy':'Cancelar'
@@ -255,32 +269,96 @@ if($('program').open){
  $('list').innerHTML=rows(filterIndex,true)
 }
 }
-save();if(first)edit(true);setInterval(()=>{if(now!==today()){now=today();render()}},15000)
+if(first)save();else render();if(first)edit(true);setInterval(()=>{if(now!==today()){now=today();render()}},15000)
+$('exportPlan').onclick=()=>{
+ const backup={app:'biblia364',format:1,data}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}))
+ a.download='Mi-lectura-'+new Date(today()).toISOString().slice(0,10)+'.json'
+ document.body.append(a)
+ a.click()
+ a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('importPlan').onclick=()=>$('filePlan').click()
+function validateBackup(value){
+ const {app,format,data:record}=value
+ if(app!=='biblia364'||format!==1||!record)throw Error()
+ const {date,read,dark}=record
+ if(typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date)||date<$('start').min||date>$('start').max||
+    new Date(date).toISOString().slice(0,10)!==date||typeof dark!=='boolean'||
+    !read||Array.isArray(read)||typeof read!=='object')throw Error()
+ for(const [index,mark] of Object.entries(read)){
+   if(!/^(0|[1-9]\d*)$/.test(index)||Number(index)>=plan.length||typeof mark!=='boolean')throw Error()
+ }
+ return {date,read,dark}
+}
+$('filePlan').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ e.target.value=''
+ let next
+ try{
+   if(file.size>100000)throw Error()
+   next=validateBackup(JSON.parse(await file.text()))
+ }catch{alert('Respaldo inválido. Tu progreso sigue igual.');return}
+ const count=Object.values(next.read).filter(Boolean).length
+ if(!confirm('¿Restaurar el plan del '+next.date+' con '+count+' lecturas completadas? Se reemplazarán el plan y el tema actuales.'))return
+ try{
+   localStorage.setItem('biblia364-anterior',JSON.stringify(data))
+   localStorage.setItem('biblia364',JSON.stringify(next))
+ }catch{alert('No hay espacio para restaurar el respaldo. El plan actual se conserva.');return}
+ data=next
+ filterIndex=2
+ render()
+ $('editor').close()
+ if($('program').open)$('program').close()
+}
+const statusText=message=>$('checkStatus').textContent=message
+const showVersion=message=>$('installed').textContent=$('version').textContent=message
 if(location.protocol!=='file:' && 'serviceWorker' in navigator){
  const sw=navigator.serviceWorker
- let applying=false, timer
- const fail=()=>{
+ let applying=false,timer
+ function fail(){
    applying=false
    $('updateBtn').disabled=false
    $('updateMsg').textContent='No se pudo actualizar. Vuelve a intentarlo.'
  }
  sw.addEventListener('message',e=>{
    if(e.data?.lecturaVersion && e.source===sw.controller)
-     $('version').textContent='Versión '+e.data.lecturaVersion+' · Disponible sin conexión'
+     showVersion('Versión '+e.data.lecturaVersion+(e.data.ready?' · Disponible sin conexión':' · Descarga incompleta'))
  })
  sw.addEventListener('controllerchange',()=>{
    if(applying){clearTimeout(timer);location.reload()}
    else sw.controller?.postMessage('version')
  })
- sw.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-   const offer=()=>{if(reg.waiting && reg.active)$('updateNotice').hidden=false}
+ async function connect(){
+   const reg=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+   const offer=()=>{
+     if(!reg.waiting||!reg.active)return false
+     $('updateNotice').hidden=false
+     statusText('Actualización lista. Cierra las ventanas y pulsa «Actualizar aplicación».')
+     return true
+   }
+   const watched=new WeakSet()
    function watch(){
-     reg.installing?.addEventListener('statechange',offer)
-     offer()
+     const worker=reg.installing
+     if(!worker||watched.has(worker))return
+     watched.add(worker)
+     statusText('Descargando y verificando archivos…')
+     worker.addEventListener('statechange',()=>{
+       if(worker.state==='redundant'&&!offer())statusText('La descarga falló. Vuelve a buscar actualizaciones.')
+       if(worker.state==='installed')offer()
+       if(worker.state==='activated')statusText('')
+     })
    }
    reg.addEventListener('updatefound',watch)
    watch()
-   sw.ready.then(()=>sw.controller?.postMessage('version'))
+   offer()
+   sw.ready.then(()=>{
+     sw.controller?.postMessage('version')
+     navigator.storage?.persist?.().catch(()=>{})
+   })
    $('updateBtn').onclick=()=>{
      if(document.querySelector('dialog[open]')||applying)return
      if(!reg.waiting){location.reload();return}
@@ -290,10 +368,38 @@ if(location.protocol!=='file:' && 'serviceWorker' in navigator){
      timer=setTimeout(fail,12000)
      try{reg.waiting.postMessage('activate')}catch{clearTimeout(timer);fail()}
    }
-   const check=()=>{if(!document.hidden && navigator.onLine)reg.update().catch(()=>{})}
-   document.addEventListener('visibilitychange',check)
-   window.addEventListener('online',check)
-   setInterval(check,3600000)
- }).catch(()=>{$('version').textContent='No se pudo preparar el acceso sin conexión.'})
+   let busy=false
+   async function check(manual=false){
+     if(busy||offer())return
+     if(!navigator.onLine){if(manual)statusText('Sin conexión. Inténtalo cuando tengas internet.');return}
+     if(reg.installing){watch();return}
+     busy=true
+     $('checkUpdates').disabled=true
+     if(manual)statusText('Buscando actualizaciones…')
+     try{
+       await reg.update()
+       if(reg.installing)watch()
+       else if(!offer())statusText('Tienes la última versión.')
+     }catch{statusText('No se pudo consultar la versión. Inténtalo de nuevo.')}
+     finally{busy=false;$('checkUpdates').disabled=false}
+   }
+   $('checkUpdates').onclick=()=>check(true)
+   const resume=()=>{if(!document.hidden&&navigator.onLine)check()}
+   window.addEventListener('online',resume)
+   document.addEventListener('visibilitychange',resume)
+   setInterval(resume,3600000)
+   if(reg.active)resume()
+ }
+ function init(){
+   connect().catch(()=>{
+     statusText('No se pudo comprobar la instalación. Inténtalo con conexión.')
+     $('checkUpdates').onclick=init
+     window.addEventListener('online',init,{once:true})
+   })
+ }
+ init()
+}else{
+ $('checkUpdates').disabled=true
+ statusText('Abre la app desde GitHub Pages para recibir actualizaciones.')
 }
 </script></html>
