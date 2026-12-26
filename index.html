@@ -79,18 +79,35 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #editor{max-height:88dvh;overflow:auto}#editor h2{margin-top:0}
 #extras{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px;font-size:14px}
 #extras button{min-height:44px}#extras small:empty{display:none}
+
+#editor [hidden]{display:none}
+#pick,#closeCalendar{width:100%;margin-top:12px}
+#pick{color:var(--accent);font-weight:600}
+#monthBar{display:grid;grid-template-columns:36px 1fr 68px 36px;gap:4px;margin:12px 0}
+#monthBar>*{min-width:0;margin:0;padding:7px 2px;text-align:center;font-size:16px}
+#month{text-transform:capitalize}
+#days,#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+#week{opacity:.7;font-size:13px;margin-bottom:4px}
+#days button{border:none;padding:0;min-height:40px}
+#days button[aria-pressed=true]{background:#674599;color:white}
+@media(max-width:380px){#editor{padding:14px}}
 </style>
 <header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
 <div hidden id=updateNotice role=status><div class=pair style="padding:12px;background:var(--card);border-radius:14px"><small id=updateMsg>Nueva versión disponible</small><button id=updateBtn style="background:#694499;color:white">Actualizar aplicación</button></div></div>
 <dialog id=overdue aria-labelledby=lateHeading><div class=pair><h2 id=lateHeading>Lecturas atrasadas</h2><form method=dialog><button autofocus>Cerrar</button></form></div><div id=lateRows aria-live=polite></div></dialog>
-<dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=start>Fecha de inicio</label><input type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form>
+<dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=pick>Fecha de inicio</label><button id=pick type=button aria-controls=calendar></button>
+<div id=calendar hidden>
+<div id=monthBar><button type=button id=prevMonth aria-label="Mes anterior">‹</button><select id=month aria-label=Mes></select><input type=number inputmode=numeric min=1900 max=9998 id=year aria-label=Año><button type=button id=nextMonth aria-label="Mes siguiente">›</button></div>
+<div id=week aria-hidden=true><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div id=days></div>
+<button type=button id=closeCalendar>Volver sin cambiar</button></div>
+<input hidden type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav id=dateActions><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form>
 <div id=extras>
 <b>Respaldo del plan</b>
 <button id=exportPlan>Exportar respaldo</button>
 <button id=importPlan>Importar respaldo</button>
 <input hidden type=file id=filePlan accept=".json,application/json">
 <b>Aplicación</b>
-<small id=installed>Versión 1.3.0</small>
+<small id=installed>Versión 1.3.1</small>
 <button id=checkUpdates>Buscar actualizaciones</button>
 <small id=checkStatus role=status></small>
 </div></dialog>
@@ -100,7 +117,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 </section>
 <main><div id="art"></div><div id=hero></div></main>
 <button id=showPlan aria-haspopup="dialog" aria-controls="program" style="width:100%;padding:15px;color:var(--accent);font-weight:600">Ver programa de lectura</button>
-<footer id=version>Versión 1.3.0</footer>
+<footer id=version>Versión 1.3.1</footer>
 <dialog id=ahead aria-labelledby=aheadTitle aria-describedby=aheadText>
 <h2 id=aheadTitle></h2><p id=aheadText>Aún tienes lecturas anteriores pendientes. ¿Quieres leer esta primero?</p>
 <small>Tu progreso no cambiará.</small>
@@ -124,18 +141,73 @@ $('start').value=data.date
 function save(){try{localStorage.setItem('biblia364',JSON.stringify(data))}catch{$('info').textContent='No se pudo guardar el progreso.'}render()}
 $('theme').onclick=()=>{data.dark=!data.dark;save()}
 const first=!localStorage.getItem('biblia364')
+let monthView
+const monthLabel=new Intl.DateTimeFormat('es',{month:'long',timeZone:'UTC'})
+for(let m=0;m<12;m++)$('month').add(new Option(monthLabel.format(Date.UTC(2000,m)),m))
+function drawMonth(){
+ const y=monthView.getUTCFullYear(),m=monthView.getUTCMonth()
+ $('month').value=m
+ $('year').value=y
+ $('prevMonth').disabled=y===1900&&m===0
+ $('nextMonth').disabled=y===9998&&m===11
+ $('days').replaceChildren()
+ const count=new Date(Date.UTC(y,m+1,0)).getUTCDate()
+ for(let day=1;day<=count;day++){
+   const iso=new Date(Date.UTC(y,m,day)).toISOString().slice(0,10)
+   const button=document.createElement('button')
+   button.type='button'
+   button.textContent=day
+   button.setAttribute('aria-pressed',iso===$('start').value)
+   if(day===1)button.style.gridColumnStart=(monthView.getUTCDay()+6)%7+1
+   button.onclick=()=>{ $('start').value=iso;calendar(false);$('pick').focus() }
+   $('days').append(button)
+ }
+}
+function calendar(open){
+ $('calendar').hidden=!open
+ $('extras').hidden=$('notice').hidden=$('dateActions').hidden=open
+ $('pick').setAttribute('aria-expanded',open)
+ const date=new Date($('start').value)
+ $('pick').textContent=date.toLocaleDateString('es',{dateStyle:'long',timeZone:'UTC'})
+ if(open){
+   monthView=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),1))
+   drawMonth()
+   $('editor').scrollTop=0
+ }
+}
+$('pick').onclick=()=>calendar($('calendar').hidden)
+$('closeCalendar').onclick=()=>calendar(false)
+$('prevMonth').onclick=()=>{monthView.setUTCMonth(monthView.getUTCMonth()-1);drawMonth()}
+$('nextMonth').onclick=()=>{monthView.setUTCMonth(monthView.getUTCMonth()+1);drawMonth()}
+$('month').onchange=()=>{monthView.setUTCMonth(+$('month').value);drawMonth()}
+$('year').onchange=()=>{
+ if($('year').value&&$('year').validity.valid)monthView.setUTCFullYear(+$('year').value)
+ drawMonth()
+}
+$('editor').oncancel=e=>{if(!$('calendar').hidden){e.preventDefault();calendar(false)}}
 function edit(initial){
  $('exportPlan').hidden=initial
  $('heading').textContent=initial?'Configura tu plan':'Configuración'
  $('start').value=data.date
  $('notice').textContent=initial?'Elige cuándo empezar las 364 lecturas.':'Cambiar el inicio moverá todas las fechas. Podrás elegir qué hacer con tus marcas.'
  $('cancel').textContent=initial?'Usar hoy':'Cancelar'
+ calendar(false)
  $('editor').showModal()
+ $('editor').scrollTop=0
 }
-$('settings').onclick=()=>edit(false)
+let returnPlan=false
+$('settings').onclick=()=>{
+ returnPlan=true
+ $('program').close()
+ edit(false)
+}
+$('editor').onclose=()=>{
+ if(returnPlan){returnPlan=false;$('program').showModal();render()}
+}
 $('cancel').onclick=()=>$('editor').close()
 $('dates').onsubmit=e=>{
  e.preventDefault()
+ if(!$('calendar').hidden)return
  let value=$('start').value
  if(value!==data.date){
  let pretty=new Date(value).toLocaleDateString('es-ES',{dateStyle:'long',timeZone:'UTC'})
@@ -311,6 +383,7 @@ $('filePlan').onchange=async e=>{
  data=next
  filterIndex=2
  render()
+ returnPlan=false
  $('editor').close()
  if($('program').open)$('program').close()
 }
