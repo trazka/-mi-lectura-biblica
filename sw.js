@@ -1,6 +1,6 @@
 // Generar los valores de cada versión con release.mjs.
-const VERSION='1.3.6'
-const assets={"index.html":"/aG+py8QQ6kTByv7YfmFrgiIHC0AhrI5DYjgHX+7/Zs=","art.js":"T7tR+p0ubI5Opjz+HQnF7a5rfYloJXIEKkTFHltFImg=","plan.js":"cCL820M3bTyBfgHnnzowjscVe/r4N+HETPSm42/FlC0=","lectura-azul.png":"3O1W8+++tHCWajji0BBrLwMEUkt+VnnTuyiHZsFyuX4=","manifest.webmanifest":"DzhFsd0ZQv+q+RpljqzBgeblVxjgqI83EFjxjQLMSHs=","192.png":"w2lPEWuMLS/QN1StWACZfjY8mBQQPlVENlPJHAsOZy8=","512.png":"+6rT7cf8Dwg0D1KcHnduL5T8icQPRaXv3VT1/9mUwM8="}
+const VERSION='1.3.7'
+const assets={"index.html":"OQjvuP/7i8rTDyrok6MjHhlF7CaUKHTMR7/7XDwyy58=","art.js":"T7tR+p0ubI5Opjz+HQnF7a5rfYloJXIEKkTFHltFImg=","plan.js":"cCL820M3bTyBfgHnnzowjscVe/r4N+HETPSm42/FlC0=","lectura-azul.png":"3O1W8+++tHCWajji0BBrLwMEUkt+VnnTuyiHZsFyuX4=","manifest.webmanifest":"DzhFsd0ZQv+q+RpljqzBgeblVxjgqI83EFjxjQLMSHs=","192.png":"w2lPEWuMLS/QN1StWACZfjY8mBQQPlVENlPJHAsOZy8=","512.png":"+6rT7cf8Dwg0D1KcHnduL5T8icQPRaXv3VT1/9mUwM8="}
 const prefix='lectura364-'
 const cacheName=prefix+VERSION
 const absolute=file=>new URL(file,self.registration.scope).href
