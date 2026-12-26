@@ -119,7 +119,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.3.4</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.3.5</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -217,7 +217,18 @@ $('settings').onclick=()=>{
 $('editor').onclose=()=>{
  if(returnPlan){returnPlan=false;$('program').showModal();render()}
 }
-$('cancel').onclick=()=>{returnPlan=false;$('editor').close()}
+function cancelSettings(){returnPlan=false;$('editor').close()}
+$('cancel').onclick=cancelSettings
+function outsideEditor(e){
+ const box=$('editor').getBoundingClientRect()
+ return e.target===$('editor') && (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom)
+}
+let startedOutside=false
+$('editor').onpointerdown=e=>{startedOutside=returnPlan && outsideEditor(e)}
+$('editor').onclick=e=>{
+ if(startedOutside && returnPlan && outsideEditor(e))cancelSettings()
+ startedOutside=false
+}
 $('dates').onsubmit=e=>{
  e.preventDefault()
  if(!$('calendar').hidden)return
