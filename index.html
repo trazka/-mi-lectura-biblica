@@ -31,11 +31,11 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 
 #overdue{padding:16px;width:min(94%,440px)}#overdue h2{font-size:18px;margin:0}#lateRows{max-height:60vh;overflow:auto;overscroll-behavior:contain;margin-top:10px}#lateRows article{padding:10px 0}#lateRows input{width:23px;margin:0 6px}body:has(#overdue[open]){overflow:hidden}#program{width:min(94%,560px);padding:16px;max-height:88vh;max-height:88dvh}#program[open]{display:flex;flex-direction:column;gap:12px}#planTitle{font-size:18px;margin:0}.scrollPlan{overflow:auto;overscroll-behavior:contain}#program nav{margin:12px 0}#program label{margin:0}#program input[type=checkbox]{width:23px;margin:0}#program article{padding:12px 4px}body:has(#program[open]){overflow:hidden}
 #overview{padding:0 16px 9px}
-:is(#stats,#backup) summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;font-size:15px}
-:is(#stats,#backup) summary::-webkit-details-marker{display:none}
-:is(#stats,#backup) summary strong:last-child{margin-left:auto}
-:is(#stats,#backup) summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.65;margin:-3px 3px 0 0}
-:is(#stats details,#backup)[open] summary:after{transform:rotate(225deg);margin-top:4px}
+:is(#stats,#backup,#reminders) summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;font-size:15px}
+:is(#stats,#backup,#reminders) summary::-webkit-details-marker{display:none}
+:is(#stats,#backup,#reminders) summary strong:last-child{margin-left:auto}
+:is(#stats,#backup,#reminders) summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.65;margin:-3px 3px 0 0}
+:is(#stats details,#backup,#reminders)[open] summary:after{transform:rotate(225deg);margin-top:4px}
 #stats details:not([open])+.totals{border:0;padding:0}
 #stats .totals{min-height:26px}
 #stats .timeline{margin-top:0}
@@ -102,6 +102,14 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #checkUpdates[aria-busy=true] svg{animation:rotateIcon .9s linear infinite}
 @keyframes rotateIcon{to{transform:rotate(360deg)}}}
 #tabs,.scrollPlan{touch-action:pan-y pinch-zoom}
+#reminders summary{justify-content:space-between}
+#reminders{border-bottom:1px solid var(--line)}
+#rForm,#rDays{display:grid;gap:8px}
+#rDays{grid-template-columns:repeat(7,1fr);gap:2px}
+#rDays button{padding:0;min-width:0}
+#rDays [aria-pressed=true],#rSave{background:#694499;color:white}
+#rTime{width:8em;max-width:60%;font-size:16px}
+#rStatus:not(:empty){display:block;padding:10px 0}
 </style>
 <header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
 <div hidden id=updateNotice role=status><div class=pair style="padding:12px;background:var(--card);border-radius:14px"><small id=updateMsg>Nueva versión disponible</small><button id=updateBtn style="background:#694499;color:white">Actualizar aplicación</button></div></div>
@@ -113,6 +121,17 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 <button type=button id=closeCalendar>Volver sin cambiar</button></div>
 <input hidden type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav id=dateActions><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form>
 <div id=extras>
+<details id=reminders>
+<summary><b>Recordatorios</b></summary>
+<div id=rForm hidden>
+<label>Hora local <input type=time id=rTime value="09:00"></label>
+<div id=rDays aria-label="Días de la semana" role=group></div>
+<small>Solo recibirás avisos si hay lecturas pendientes hasta hoy. Al activar, compartes con el servicio de Cloudflare tu suscripción, horario, zona horaria y fecha de la próxima lectura pendiente. Los capítulos pueden aparecer en la pantalla bloqueada.</small>
+<button id=rSave>Activar recordatorios</button>
+<button id=rStop hidden>Desactivar</button>
+</div>
+<small id=rStatus role=status></small>
+</details>
 <details id=backup><summary><b>Respaldo del plan</b></summary>
 <button id=exportPlan>Exportar respaldo</button>
 <button id=importPlan>Importar respaldo</button>
@@ -120,7 +139,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.3.8</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.4.0</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -151,7 +170,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 const $=id=>document.getElementById(id),day=86400000,today=()=>{let d=new Date;return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
 let data=JSON.parse(localStorage.getItem('biblia364')||'null')||{date:new Date(today()).toISOString().slice(0,10),read:{},dark:matchMedia('(prefers-color-scheme: dark)').matches},now=today()
 $('start').value=data.date
-function save(){try{localStorage.setItem('biblia364',JSON.stringify(data))}catch{$('info').textContent='No se pudo guardar el progreso.'}render()}
+function save(){try{localStorage.setItem('biblia364',JSON.stringify(data));window.dispatchEvent(new Event('readingchange'))}catch{$('info').textContent='No se pudo guardar el progreso.'}render()}
 $('theme').onclick=()=>{data.dark=!data.dark;save()}
 const first=!localStorage.getItem('biblia364')
 let monthView
@@ -199,6 +218,7 @@ $('year').onchange=()=>{
 }
 $('editor').oncancel=e=>{if(!$('calendar').hidden){e.preventDefault();calendar(false)}}
 function edit(initial){
+ $('reminders').open=false
  $('backup').open=false
  $('exportPlan').hidden=initial
  $('heading').textContent=initial?'Configura tu plan':'Configuración'
@@ -431,6 +451,7 @@ $('filePlan').onchange=async e=>{
    localStorage.setItem('biblia364',JSON.stringify(next))
  }catch{alert('No hay espacio para restaurar el respaldo. El plan actual se conserva.');return}
  data=next
+ window.dispatchEvent(new Event("readingchange"))
  filterIndex=2
  render()
  returnPlan=false
@@ -448,6 +469,7 @@ const idle=()=>statusText(navigator.onLine?'Al día':'Sin conexión')
 statusText(navigator.onLine?'Buscando…':'Sin conexión')
 if(location.protocol!=='file:' && 'serviceWorker' in navigator){
  const sw=navigator.serviceWorker
+ sw.addEventListener('message',e=>{if(e.data==='openReading'){returnPlan=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());render();$('hero').scrollIntoView({block:'center'})}})
  let applying=false,timer
  function fail(){
    applying=false
@@ -548,4 +570,95 @@ if(location.protocol!=='file:' && 'serviceWorker' in navigator){
  $('checkUpdates').disabled=true
  statusText('Abre la app desde GitHub Pages para recibir actualizaciones.')
 }
+const pushURL=''
+const reminderKey='lectura-push-v1'
+let prefs=JSON.parse(localStorage.getItem(reminderKey)||'null')
+const rStatus=text=>$('rStatus').textContent=text
+const weekday=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']
+for(const i of [1,2,3,4,5,6,0]){
+ const b=document.createElement('button')
+ b.textContent='DLMMJVS'[i]
+ b.dataset.day=i
+ b.setAttribute('aria-label',weekday[i])
+ b.setAttribute('aria-pressed',prefs?.days.includes(i)??true)
+ b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')
+ $('rDays').append(b)
+}
+$('rTime').value=prefs?.time||'09:00'
+function showPrefs(){
+ $('rSave').textContent=prefs?'Guardar horario':'Activar recordatorios'
+ $('rStop').hidden=!prefs
+}
+showPrefs()
+function available(){
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)return 'En Safari, usa Compartir → Agregar a inicio y abre la app desde su icono.'
+ if(!('Notification'in window&&'PushManager'in window&&'serviceWorker'in navigator))return 'Este navegador no admite avisos web.'
+ if(!pushURL)return 'El servicio de avisos aún no está conectado.'
+}
+const reason=available()
+if(reason)rStatus(reason)
+else $('rForm').hidden=false
+async function requestPush(action,token,settings){
+ const res=await fetch(pushURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,settings}),signal:AbortSignal.timeout(15000)})
+ if(!res.ok)throw Error()
+ return res.json()
+}
+let queue=Promise.resolve()
+function enqueue(fn){
+ queue=queue.then(fn).catch(()=>rStatus('No se pudo sincronizar. Verifica la conexión y vuelve a intentarlo.'))
+}
+async function syncReminder(p){
+ const pending=plan.flatMap(([title],i)=>data.read[i]?[]:[{date:new Date(Date.parse(data.date)+i*day).toISOString().slice(0,10),title}])
+ const cache=await caches.open(reminderKey)
+ await cache.put('./next-reading',new Response(JSON.stringify(pending)))
+ if(!navigator.onLine){rStatus('Sin conexión. Abre la app con internet para sincronizar.');return false}
+ const reg=await navigator.serviceWorker.ready
+ const sub=await reg.pushManager.getSubscription()
+ if(!sub){rStatus('Vuelve a activar los permisos y guarda el horario.');return false}
+ await requestPush('save',p.token,{endpoint:sub.endpoint,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,time:p.time,days:p.days,from:pending[0]?.date||null})
+ rStatus('Recordatorios activos · '+p.time)
+ return true
+}
+function refreshReminder(){
+ if(prefs&&pushURL)enqueue(()=>prefs&&syncReminder(prefs))
+}
+$('rSave').onclick=async()=>{
+ const days=[...$('rDays').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.day)
+ const time=$('rTime').value
+ if(!days.length||!time)return rStatus('Elige la hora y al menos un día.')
+ if(!navigator.onLine)return rStatus('Necesitas conexión para guardar el horario.')
+ const permission=await Notification.requestPermission()
+ if(permission!=='granted')return rStatus('Permite las notificaciones en los ajustes del dispositivo.')
+ enqueue(async()=>{
+   rStatus('Guardando…')
+   const token=prefs?.token||Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
+   const reg=await navigator.serviceWorker.ready
+   const key=await requestPush('key',token)
+   const applicationServerKey=Uint8Array.from(atob(key.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
+   const old=await reg.pushManager.getSubscription()
+   if(old&&!prefs)await old.unsubscribe()
+   await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey})
+   const next={time,days,token}
+   if(await syncReminder(next)){
+     localStorage.setItem(reminderKey,JSON.stringify(next))
+     prefs=next
+     showPrefs()
+   }
+ })
+}
+$('rStop').onclick=()=>enqueue(async()=>{
+ if(!prefs)return
+ await requestPush('stop',prefs.token)
+ const reg=await navigator.serviceWorker.ready
+ await (await reg.pushManager.getSubscription())?.unsubscribe()
+ localStorage.removeItem(reminderKey)
+ prefs=null
+ showPrefs()
+ rStatus('Recordatorios desactivados.')
+ await caches.delete(reminderKey)
+})
+window.addEventListener('online',refreshReminder)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReminder()})
+window.addEventListener('readingchange',refreshReminder)
+refreshReminder()
 </script></html>

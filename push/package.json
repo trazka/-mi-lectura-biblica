@@ -1,0 +1,16 @@
+{
+  "name": "push",
+  "version": "1.0.0",
+  "description": "",
+  "main": "worker.mjs",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
