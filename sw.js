@@ -1,6 +1,6 @@
 // Generar los valores de cada versión con release.mjs.
-const VERSION='1.4.0'
-const assets={"index.html":"MgmOzc/NssbonLKGMIdrEyBQg1wCkhUh4U4qYFJib8o=","art.js":"T7tR+p0ubI5Opjz+HQnF7a5rfYloJXIEKkTFHltFImg=","plan.js":"cCL820M3bTyBfgHnnzowjscVe/r4N+HETPSm42/FlC0=","lectura-azul.png":"3O1W8+++tHCWajji0BBrLwMEUkt+VnnTuyiHZsFyuX4=","manifest.webmanifest":"DzhFsd0ZQv+q+RpljqzBgeblVxjgqI83EFjxjQLMSHs=","192.png":"w2lPEWuMLS/QN1StWACZfjY8mBQQPlVENlPJHAsOZy8=","512.png":"+6rT7cf8Dwg0D1KcHnduL5T8icQPRaXv3VT1/9mUwM8="}
+const VERSION='1.4.1'
+const assets={"index.html":"kI/p+RKrHTMoNX9F4DlgziUXRLbiOKWRu9kOKGdF61c=","art.js":"T7tR+p0ubI5Opjz+HQnF7a5rfYloJXIEKkTFHltFImg=","plan.js":"cCL820M3bTyBfgHnnzowjscVe/r4N+HETPSm42/FlC0=","lectura-azul.png":"3O1W8+++tHCWajji0BBrLwMEUkt+VnnTuyiHZsFyuX4=","manifest.webmanifest":"DzhFsd0ZQv+q+RpljqzBgeblVxjgqI83EFjxjQLMSHs=","192.png":"w2lPEWuMLS/QN1StWACZfjY8mBQQPlVENlPJHAsOZy8=","512.png":"+6rT7cf8Dwg0D1KcHnduL5T8icQPRaXv3VT1/9mUwM8="}
 const prefix='lectura364-'
 const cacheName=prefix+VERSION
 const absolute=file=>new URL(file,self.registration.scope).href
@@ -49,9 +49,10 @@ self.onfetch=e=>{
 }
 self.onpush=e=>e.waitUntil((async()=>{
  if(e.data?.text()==='test'){
-   await self.registration.showNotification('Mi lectura bíblica',{body:'Prueba recibida. Los recordatorios están activos en este dispositivo.',icon:absolute('192.png'),tag:'lectura-prueba',lang:'es'})
+   await self.registration.showNotification('🔔 Prueba recibida',{body:'Los recordatorios están activos en este dispositivo.',icon:absolute('192.png'),tag:'lectura-prueba',lang:'es'})
    return
  }
+ let title='📖 Tu programa de lectura'
  let body='Abre tu programa de lectura.'
  try{
    const cache=await caches.open('lectura-push-v1')
@@ -59,11 +60,18 @@ self.onpush=e=>e.waitUntil((async()=>{
    const today=new Intl.DateTimeFormat('sv-SE').format(new Date())
    const late=pending.filter(row=>row.date<today)
    const current=pending.find(row=>row.date===today)
-   if(current)body='Hoy toca '+current.title+'.'
-   if(late.length)body=(current?body+' ':'')+late.length+(late.length===1?' atrasada':' atrasadas')+'. Continúa con '+late[0].title+'.'
-   if(!late.length&&!current)body='Estás al día con tu lectura.'
+   if(late.length){
+     title='📖 Tienes '+late.length+(late.length===1?' lectura atrasada':' lecturas atrasadas')
+     body='Continúa con '+late[0].title+'.'+(current?' Hoy toca '+current.title+'.':'')
+   }else if(current){
+     title='📖 Tu lectura de hoy'
+     body=current.title+'. ¡Es momento de leer!'
+   }else{
+     title='📖 Estás al día'
+     body='Ya completaste las lecturas previstas hasta hoy.'
+   }
  }catch{}
- await self.registration.showNotification('Mi lectura bíblica',{body,icon:absolute('192.png'),tag:'lectura-diaria',lang:'es'})
+ await self.registration.showNotification(title,{body,icon:absolute('192.png'),tag:'lectura-diaria',lang:'es'})
 })())
 self.onnotificationclick=e=>{
  e.notification.close()
