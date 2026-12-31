@@ -2,6 +2,8 @@ const pw=require('playwright'),fs=require('fs'),assert=require('assert'),http=re
 const path=require('node:path')
 const os=require('node:os')
 const {execFileSync}=require('node:child_process')
+const version=fs.readFileSync('sw.js','utf8').match(/const VERSION='([^']+)'/)[1]
+const future=version.replace(/\d+$/,x=>String(Number(x)+1))
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'lectura-test-'))
 for(const name of ['index.html','art.js','plan.js','lectura-azul.png','192.png','512.png','sw.js','manifest.webmanifest']){
  fs.writeFileSync(path.join(temp,name),execFileSync('git',['show','1026c66:'+name]))
@@ -15,7 +17,7 @@ const srv=http.createServer((req,res)=>{
  if(!fs.existsSync(path)||phase==='off'){res.writeHead(503);return res.end()}
  res.setHeader('Content-Type',file.endsWith('js')?'application/javascript':file.endsWith('webp')?'image/webp':file.endsWith('png')?'image/png':file.endsWith('manifest')?'application/manifest+json':'text/html')
  res.setHeader('Cache-Control','no-store')
- if(phase==='future'&&file==='sw.js')return res.end(fs.readFileSync(path,'utf8').replace('1.5.0','1.5.1'))
+ if(phase==='future'&&file==='sw.js')return res.end(fs.readFileSync(path,'utf8').replace(version,future))
  res.end(phase==='broken'&&file==='plan.js'?'bad':fs.readFileSync(path))
 })
 const profile=path.join(temp,'profile')
@@ -46,7 +48,7 @@ async function test(){
  phase='new'
  await update()
  await p.click('#updateBtn')
- await p.waitForFunction(()=>document.getElementById('installed')?.textContent.includes('1.5.0') && checkStatus.textContent==='Al día')
+ await p.waitForFunction(v=>document.getElementById('installed')?.textContent.includes(v) && checkStatus.textContent==='Al día',version)
  assert.equal(await read(),before)
  console.log(type,'upgrade OK')
  await p.click('#showPlan');await p.click('#settings')
@@ -87,13 +89,14 @@ async function test(){
  await p.waitForFunction(()=>!editor.open)
  assert.equal(await read(),before)
  console.log(type,'backup OK')
- phase='future';await update()
+ hits=[];phase='future';await update()
  await p.click('#showPlan');await p.click('#settings')
- await p.waitForFunction(()=>installNow.textContent==='Actualizar a 1.5.1')
+ await p.waitForFunction(v=>installNow.textContent==='Actualizar a '+v,future)
  assert.equal(await p.innerText('#checkStatus'),'Disponible')
  await p.click('#installNow')
- await p.waitForFunction(()=>document.getElementById('installed')?.textContent.includes('1.5.1'))
+ await p.waitForFunction(v=>document.getElementById('installed')?.textContent.includes(v),future)
  assert.equal(await read(),before)
+ assert(!hits.some(file=>file.endsWith('.webp')),'Se descargaron imágenes sin cambios')
  phase='off';if(chrome)await ctx.setOffline(true);await p.reload()
  assert.equal(await read(),before)
  for(const [days,label] of [[3,'Atrasadas'],[2,'Pendientes']]){
