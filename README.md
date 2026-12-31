@@ -23,3 +23,9 @@ El servicio activo es el Worker de Mi lectura bíblica en Sites, separado de Mi 
 En iOS 16.4 o posterior, abrir desde la pantalla de inicio. En Android, usar un navegador compatible con Web Push. Ir a Programa, Configuración, Recordatorios. Elegir días y hora y pulsar Activar y probar. La confirmación de envío no garantiza la entrega. Puede haber retrasos por conectividad o ajustes del sistema. Antes de borrar la app, desactivar avisos para eliminar la suscripción del servidor.
 
 El servicio guarda la suscripción, la zona horaria, el horario, la primera fecha pendiente y datos de control de envío. Los títulos se calculan en el dispositivo. Al leer sin conexión, abrir con internet para sincronizar antes del próximo aviso. Los respaldos no incluyen suscripciones.
+
+### Ilustraciones del plan
+
+Cada escena representa un pasaje de los capítulos asignados al día. Mantén el estilo de diorama de arcilla con fondo transparente. Evita incorporar celebraciones como la Navidad, personajes de la tradición católica, aureolas o símbolos devocionales posteriores al relato. Revisa la escena y el título junto con el pasaje antes de publicar.
+
+Para añadir días desde el 54, agrega los archivos `dia-NNN.webp` y los títulos en orden en `illustrations.txt`. Ejecuta `node illustrations.mjs` y publica el catálogo junto con los archivos. Las ilustraciones por sí solas no requieren cambiar la versión de la app.
