@@ -187,19 +187,23 @@ async function test(){
  await p.tap(thumb)
  await p.locator('#zoomImage').evaluate(img=>img.decode())
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])&&zoomImage.src===artURLs.get(54).url))
- const slide=dx=>p.evaluate(dx=>{
-   for(const type of ['touchstart','touchend']){
+ const slide=dx=>p.evaluate(async dx=>{
+   for(const type of ['touchstart','touchmove','touchend']){
      const event=new Event(type,{bubbles:true,cancelable:true})
-     event.touches=type==='touchstart'?[{clientX:160,clientY:210}]:[]
+     event.touches=type==='touchend'?[]:[{clientX:160+(type==='touchmove'?dx:0),clientY:210}]
      event.changedTouches=[{clientX:160+dx,clientY:210}]
      document.getElementById('zoomImage').dispatchEvent(event)
+     if(type==='touchmove'&&!imagePaneEl.classList.contains('zoomed')&&neighbor.hidden)throw Error('Missing adjacent scene')
    }
+   if(settling)await settling.finished
  },dx)
  const assertFullOpacity=async()=>{
    await p.locator('#zoomImage').evaluate(img=>img.decode())
    assert.deepEqual(await p.evaluate(()=>['magnify','zoomImage'].map(id=>getComputedStyle(document.getElementById(id)).opacity)),['1','1'])
  }
  await assertFullOpacity()
+ await slide(-25)
+ assert(await p.evaluate(()=>galleryIndex===54))
  await p.hover('#magnify')
  await p.focus('#gallery form button')
  await slide(-100)
@@ -213,7 +217,9 @@ async function test(){
  await slide(100)
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])))
  await p.tap('#prevArt')
+ await p.waitForFunction(()=>galleryIndex===53)
  await p.tap('#nextArt')
+ await p.waitForFunction(()=>galleryIndex===54)
  await p.tap('#magnify')
  await slide(-100)
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])))
