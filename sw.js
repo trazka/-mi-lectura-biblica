@@ -1,18 +1,25 @@
 // Generar los valores de cada versión con release.mjs.
-const VERSION='1.4.1'
-const assets={"index.html":"kI/p+RKrHTMoNX9F4DlgziUXRLbiOKWRu9kOKGdF61c=","art.js":"T7tR+p0ubI5Opjz+HQnF7a5rfYloJXIEKkTFHltFImg=","plan.js":"cCL820M3bTyBfgHnnzowjscVe/r4N+HETPSm42/FlC0=","lectura-azul.png":"3O1W8+++tHCWajji0BBrLwMEUkt+VnnTuyiHZsFyuX4=","manifest.webmanifest":"DzhFsd0ZQv+q+RpljqzBgeblVxjgqI83EFjxjQLMSHs=","192.png":"w2lPEWuMLS/QN1StWACZfjY8mBQQPlVENlPJHAsOZy8=","512.png":"+6rT7cf8Dwg0D1KcHnduL5T8icQPRaXv3VT1/9mUwM8="}
+const VERSION='1.5.0'
+const assets={"index.html":"0MY9Iaoywod0fhCC+vT3UxUiEkeeMf2mjEbiE1g7gZw=","art.js":"T7tR+p0ubI5Opjz+HQnF7a5rfYloJXIEKkTFHltFImg=","plan.js":"cCL820M3bTyBfgHnnzowjscVe/r4N+HETPSm42/FlC0=","lectura-azul.png":"3O1W8+++tHCWajji0BBrLwMEUkt+VnnTuyiHZsFyuX4=","manifest.webmanifest":"DzhFsd0ZQv+q+RpljqzBgeblVxjgqI83EFjxjQLMSHs=","192.png":"w2lPEWuMLS/QN1StWACZfjY8mBQQPlVENlPJHAsOZy8=","512.png":"+6rT7cf8Dwg0D1KcHnduL5T8icQPRaXv3VT1/9mUwM8=","dia-001.webp":"xbEluEq7UqxxqWZiZt0kHBSt6xTjnsaQGT659Y+HENY=","dia-002.webp":"/zY5lNQzICGgINugj8oPNJ7wTXfuSVoUwk9AhEkndB0=","dia-003.webp":"TqzgTDDecj2u2udQwmMV6GPGNcOkzyMBGbLbeo82gfU=","dia-004.webp":"h4QfaxVQCblGpVdq90wT1o9wO9mrR2s8rc2FrZRQn/M=","dia-005.webp":"7FBQ5LEbzQe/1KSNPrjOtW1M81F42eE/Up7jkl7DWTE=","dia-006.webp":"29pQv4X5+ar18RoSHvIm71wcAspVxWxVpQWi2ierblM=","dia-007.webp":"SkUAP6NNtSyiSF6HDtT6zoB0rCGjI2SejUL+v2+OzJU=","dia-008.webp":"LJ2JXM3RCCNN3V7628Pcg5KUIIfrZ5MKN5hVgmpHuTk=","dia-009.webp":"0zvPtvzQGHtHh9PgOsEcImsReX59nKk2c5m7ZEWosU8=","dia-010.webp":"/Lrkx0G8UMuJvlGcyss+vqmyRGsDz3nf+6OVyQ9akyM=","dia-011.webp":"JTnA0vNWupK9BdtUTYo8KqYKiW7/I2bH6rmQqPk1DWg=","dia-012.webp":"AcobzfQ4ETF2ZkXV6mgIjxA1ZBhgccCkIgjT8KYueoU=","dia-013.webp":"RPBQ6WsSqegsx3Eacwt2qIdgvfb6nFoHDDw4Zy/d7eA=","dia-014.webp":"CSiQ0bRXDKmVjx5M2FoC6hJRu7KnXVFyk3q9qZ6sL9w=","dia-015.webp":"PIJ8vprK+cFFZZCJuBq9LQsuYW9So22YqAVkQtyS+dg=","dia-016.webp":"yLV1gI92zRrIZtIt3l9buQ0Pgge7pm2is8z9hfI7z3o=","dia-017.webp":"JwYZ9mrr+O9ZSpXST2RPDQbK1jAuEuBGrZPZQEJM+3Y=","dia-018.webp":"w5l0ChZePtrPNbuf2PM5RQehqbqIYciJrc1vBJe9npQ=","dia-019.webp":"cHKtjJWaZwc2f81RKI/DCCUBhSZlQKTCorcgG5bQKSg=","dia-020.webp":"eK+C8zqfmBR8sq6WGcOIFdkt7wPXwNTeSbhtDZYgLnU=","dia-021.webp":"/Cq2HYhuOiAvtZFC0ryKro67k5iYfP7IHBCmQjA6h78=","dia-022.webp":"iCKcpgDU8xqKYzGh7TSykYkmbMbk85fz+M/cGu2gbgI=","dia-023.webp":"+m93s5r+L1jlJgRl3jDIBrs9b1j0Vs5Ti/0y0KKhI7A=","dia-024.webp":"0eDXtj91wJV3utXHATxuDZLrf3ElTgwo4Whydoey6u4=","dia-025.webp":"u34wazKmnxt1DNo1kJSQKQVQG6ewWBHQX5YKZf8jjEg=","dia-026.webp":"btJhMlZCEp4dJQaEJqLc/lmVpsvL7kPy0cnVoiFLYN8=","dia-027.webp":"2UDEQ0LSz9AKBMTR9Yfy8NiC72+IDbo3vR3PJlE5z5g=","dia-028.webp":"iGdyp84hdekxh1k9gw8iKyXB9HsFPWxRXKRVVUKXkZk=","dia-029.webp":"ATd4fa06tat50cAY1FlW725HXUzfpNgctu+o7P7c+rM=","dia-030.webp":"Onp7kURnkVnflYFeiwTxZGepdrnCkqAHO+xdLUtF188=","dia-031.webp":"BkarcObEko5l2UG712JdExeyP01Aq5UqUfbJhkviVSg="}
 const prefix='lectura364-'
 const cacheName=prefix+VERSION
 const absolute=file=>new URL(file,self.registration.scope).href
 const urls=Object.keys(assets).map(absolute)
 
+async function verified(response,expected){
+ if(!response||response.status!==200||response.redirected)return false
+ const hash=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())
+ return btoa(String.fromCharCode(...new Uint8Array(hash)))===expected
+}
 async function install(){
  // Una descarga parcial nunca se escribe sobre la versión activa.
  const responses=await Promise.all(Object.entries(assets).map(async ([file,expected])=>{
+   if(file.endsWith('.webp')){
+     const saved=await caches.match(absolute(file))
+     if(await verified(saved,expected))return saved
+   }
    const response=await fetch(absolute(file),{cache:'no-store'})
-   if(response.status!==200||response.redirected)throw Error(file)
-   const hash=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())
-   if(btoa(String.fromCharCode(...new Uint8Array(hash)))!==expected)throw Error(file)
+   if(!await verified(response,expected))throw Error(file)
    return response
  }))
  const cache=await caches.open(cacheName)

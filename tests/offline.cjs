@@ -13,9 +13,9 @@ const srv=http.createServer((req,res)=>{
  hits.push(file)
  const path=(phase==='old'?temp+'/':'./')+file
  if(!fs.existsSync(path)||phase==='off'){res.writeHead(503);return res.end()}
- res.setHeader('Content-Type',file.endsWith('js')?'application/javascript':file.endsWith('png')?'image/png':file.endsWith('manifest')?'application/manifest+json':'text/html')
+ res.setHeader('Content-Type',file.endsWith('js')?'application/javascript':file.endsWith('webp')?'image/webp':file.endsWith('png')?'image/png':file.endsWith('manifest')?'application/manifest+json':'text/html')
  res.setHeader('Cache-Control','no-store')
- if(phase==='future'&&file==='sw.js')return res.end(fs.readFileSync(path,'utf8').replace('1.4.1','1.4.2'))
+ if(phase==='future'&&file==='sw.js')return res.end(fs.readFileSync(path,'utf8').replace('1.5.0','1.5.1'))
  res.end(phase==='broken'&&file==='plan.js'?'bad':fs.readFileSync(path))
 })
 const profile=path.join(temp,'profile')
@@ -46,7 +46,7 @@ async function test(){
  phase='new'
  await update()
  await p.click('#updateBtn')
- await p.waitForFunction(()=>installed.textContent.includes('1.4.1') && checkStatus.textContent==='Al día')
+ await p.waitForFunction(()=>document.getElementById('installed')?.textContent.includes('1.5.0') && checkStatus.textContent==='Al día')
  assert.equal(await read(),before)
  console.log(type,'upgrade OK')
  await p.click('#showPlan');await p.click('#settings')
@@ -89,10 +89,10 @@ async function test(){
  console.log(type,'backup OK')
  phase='future';await update()
  await p.click('#showPlan');await p.click('#settings')
- await p.waitForFunction(()=>installNow.textContent==='Actualizar a 1.4.2')
+ await p.waitForFunction(()=>installNow.textContent==='Actualizar a 1.5.1')
  assert.equal(await p.innerText('#checkStatus'),'Disponible')
  await p.click('#installNow')
- await p.waitForFunction(()=>installed.textContent.includes('1.4.2'))
+ await p.waitForFunction(()=>document.getElementById('installed')?.textContent.includes('1.5.1'))
  assert.equal(await read(),before)
  phase='off';if(chrome)await ctx.setOffline(true);await p.reload()
  assert.equal(await read(),before)
@@ -148,6 +148,19 @@ async function test(){
  await ctx.close()
  await launch()
  await p.waitForSelector('#hero input')
+ assert.equal(await read(),after)
+ await p.evaluate(async()=>{
+   for(let i=0;i<dioramas.length;i++){
+     drawArt(i)
+     await document.querySelector('#art img').decode()
+   }
+   drawArt(dioramas.length)
+   if(!document.querySelector('#art svg'))throw Error('Falta ilustración alternativa')
+   drawArt(0)
+ })
+ await p.tap('#art button')
+ await p.waitForSelector('#gallery[open]')
+ await p.touchscreen.tap(3,3)
  assert.equal(await read(),after)
  console.log(type,'cold OK')
 }
