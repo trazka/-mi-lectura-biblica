@@ -9,10 +9,13 @@ for(const name of ['index.html','art.js','plan.js','lectura-azul.png','192.png',
  fs.writeFileSync(path.join(temp,name),execFileSync('git',['show','1026c66:'+name]))
 }
 const type=process.argv[2]||'chromium',chrome=type==='chromium'
+const catalog=JSON.parse(fs.readFileSync('illustrations.json'))
 let phase='old',ctx,p,hits=[]
 const srv=http.createServer((req,res)=>{
  if(phase==='off')return req.socket.destroy();const file=req.url.split('?')[0].split('/').pop()||'index.html'
  hits.push(file)
+ if(file==='illustrations.json'&&phase==='new')return res.end(JSON.stringify(catalog.slice(0,-1)))
+ if(file==='illustrations.json'&&phase==='corrupt')return res.end(JSON.stringify([{...catalog[0],hash:'0'.repeat(64)}]))
  const path=(phase==='old'?temp+'/':'./')+file
  if(!fs.existsSync(path)||phase==='off'){res.writeHead(503);return res.end()}
  res.setHeader('Content-Type',file.endsWith('js')?'application/javascript':file.endsWith('webp')?'image/webp':file.endsWith('png')?'image/png':file.endsWith('manifest')?'application/manifest+json':'text/html')
@@ -51,6 +54,17 @@ async function test(){
  await p.waitForFunction(v=>document.getElementById('installed')?.textContent.includes(v) && checkStatus.textContent==='Al día',version)
  assert.equal(await read(),before)
  console.log(type,'upgrade OK')
+ await p.waitForFunction(n=>artURLs.size===n,catalog.length-1)
+ phase='corrupt'
+ await p.evaluate(()=>syncArt())
+ assert.equal(await p.evaluate(()=>artURLs.get(53).hash),catalog[0].hash)
+ phase='complete';hits=[]
+ await p.evaluate(()=>syncArt())
+ assert.equal(hits.filter(f=>f.endsWith('.webp')).length,1)
+ assert.equal(await p.evaluate(()=>artURLs.size),catalog.length)
+ assert.equal(await read(),before)
+ console.log(type,'catalog OK')
+ hits=[];await p.evaluate(()=>syncArt());assert(!hits.some(f=>f.endsWith('.webp')))
  await p.click('#showPlan');await p.click('#settings')
  assert(!(await p.isVisible('#program')))
  assert(await p.evaluate(()=>pick.getBoundingClientRect().right <= editor.getBoundingClientRect().right-10))
@@ -152,15 +166,18 @@ async function test(){
  await launch()
  await p.waitForSelector('#hero input')
  assert.equal(await read(),after)
- await p.evaluate(async()=>{
+ await p.evaluate(async count=>{
+   await syncArt()
+   if(artURLs.size!==count)throw Error("Catálogo incompleto")
    for(let i=0;i<dioramas.length;i++){
      drawArt(i)
      await document.querySelector('#art img').decode()
    }
+   if(dioramas.length===plan.length)return drawArt(0)
    drawArt(dioramas.length)
    if(!document.querySelector('#art svg'))throw Error('Falta ilustración alternativa')
    drawArt(0)
- })
+ },catalog.length)
  await p.tap('#art button')
  await p.waitForSelector('#gallery[open]')
  await p.touchscreen.tap(3,3)

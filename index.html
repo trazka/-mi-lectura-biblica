@@ -148,7 +148,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.5.2</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.0</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -363,6 +363,61 @@ window.addEventListener('pageshow',collapseProgress)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)collapseProgress()})
 const dioramas=["El jardín de Edén", "Noé y el arca", "La torre de Babel", "Abrán bajo las estrellas", "Los tres visitantes", "El carnero en la montaña", "Rebeca en el pozo", "Esaú y el guiso de lentejas", "El sueño de Jacob", "Jacob lucha con un ángel", "Jacob y Esaú se reconcilian", "La túnica de José", "Los sueños del copero y del panadero", "José ante el faraón", "José se da a conocer a sus hermanos", "Jacob bendice a Efraín y Manasés", "José tranquiliza a sus hermanos", "La zarza ardiente", "La vara de Aarón ante el faraón", "La plaga de ranas", "La primera Pascua", "El cruce del mar Rojo", "El maná en el desierto", "El monte Sinaí", "Moisés y Josué suben a la montaña", "El pectoral de Aarón", "El altar del incienso", "El becerro de oro", "El rostro radiante de Moisés", "La construcción del tabernáculo", "La nube sobre el tabernáculo", "La ofrenda de grano", "La devolución de lo ajeno", "Moisés unge a Aarón", "Los peces con aletas y escamas", "El ave liberada tras la purificación", "El cabrito enviado al desierto", "Espigas para los necesitados", "La Fiesta de las Cabañas", "El anuncio del Jubileo", "La bendición de una cosecha abundante", "El campamento de Israel", "Aarón bendice al pueblo", "Las siete lámparas del candelabro", "Las trompetas de plata", "El racimo de uvas de Canaán", "La vara de Aarón florece", "Agua de la roca", "Balaam y su burra", "Las hijas de Zelofehad piden su herencia", "El día de los primeros frutos", "Gad y Rubén piden tierras al este del Jordán", "Las ciudades de refugio"]
 dismissOnBackdrop($('gallery'),()=>$('gallery').close())
+// El catálogo se actualiza por separado de la versión instalada.
+const artURLs=new Map()
+const artSource=location.hostname.endsWith('.chatgpt.site')
+ ? new URL('https://trazka.github.io/-mi-lectura-biblica/')
+ : new URL('./',location.href)
+let syncingArt
+function syncArt(){
+ if(syncingArt)return syncingArt
+ syncingArt=loadArt().catch(()=>{}).finally(()=>{syncingArt=null})
+ return syncingArt
+}
+async function loadArt(){
+ const cache=await caches.open('biblia-ilustraciones-v1')
+ const key=day=>new URL('ilustraciones/'+day,location.href).href
+ async function show(day,response){
+   const i=day-1,hash=response.headers.get('digest-art')
+   if(artURLs.get(i)?.hash===hash)return
+   const title=decodeURIComponent(response.headers.get('title-art'))
+   const url=URL.createObjectURL(await response.blob())
+   if(artURLs.has(i))URL.revokeObjectURL(artURLs.get(i).url)
+   artURLs.set(i,{hash,url})
+   dioramas[i]=title
+   if($('art').dataset.day===String(i)){
+     delete $('art').dataset.day
+     drawArt(i)
+   }
+ }
+ if(!artURLs.size){
+   for(const request of await cache.keys()){
+     const day=Number(request.url.split('/').pop())
+     if(request.url===key(day)&&plan[day-1])await show(day,await cache.match(request))
+   }
+ }
+ if(!navigator.onLine)return
+ const result=await fetch(new URL('illustrations.json',artSource),{cache:'no-store',credentials:'omit'})
+ if(!result.ok)return
+ const entries=await result.json()
+ async function download({day,title,hash}){
+   if(!Number.isInteger(day)||!plan[day-1]||typeof title!=='string'||!/^[a-f0-9]{64}$/.test(hash))return
+   if(artURLs.get(day-1)?.hash===hash)return
+   const file='dia-'+String(day).padStart(3,'0')+'.webp'
+   const response=await fetch(new URL(file+'?art='+hash,artSource),{credentials:'omit'})
+   if(!response.ok)return
+   const bytes=await response.arrayBuffer()
+   const digest=await crypto.subtle.digest('SHA-256',bytes)
+   if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!==hash)return
+   const saved=new Response(bytes,{headers:{'Content-Type':'image/webp','digest-art':hash,'title-art':encodeURIComponent(title)}})
+   await cache.put(key(day),saved.clone())
+   await show(day,saved)
+ }
+ for(let i=0;i<entries.length;i+=4)await Promise.allSettled(entries.slice(i,i+4).map(download))
+}
+addEventListener('load',syncArt)
+addEventListener('online',syncArt)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncArt()})
 function drawArt(i){
  const art=$('art')
  if(art.dataset.day===String(i))return
@@ -375,7 +430,7 @@ function drawArt(i){
  button.setAttribute('aria-haspopup','dialog')
  image.alt=dioramas[i]
  image.onerror=()=>{if(art.contains(image))fallback()}
- image.src='dia-'+String(i+1).padStart(3,'0')+'.webp'
+ image.src=artURLs.get(i)?.url||'dia-'+String(i+1).padStart(3,'0')+'.webp'
  button.append(image)
  button.onclick=()=>{
    $('zoomImage').src=image.src
