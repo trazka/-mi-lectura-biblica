@@ -187,7 +187,23 @@ async function test(){
  await p.tap(thumb)
  await p.locator('#zoomImage').evaluate(img=>img.decode())
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])&&zoomImage.src===artURLs.get(54).url))
+ const slide=dx=>p.evaluate(dx=>{
+   for(const type of ['touchstart','touchend']){
+     const event=new Event(type,{bubbles:true,cancelable:true})
+     event.touches=type==='touchstart'?[{clientX:160,clientY:210}]:[]
+     event.changedTouches=[{clientX:160+dx,clientY:210}]
+     document.getElementById('zoomImage').dispatchEvent(event)
+   }
+ },dx)
+ await slide(-100)
+ assert(await p.evaluate(()=>caption.textContent.startsWith(plan[55][0])))
+ await slide(100)
+ assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])))
+ await p.tap('#prevArt')
+ await p.tap('#nextArt')
  await p.tap('#magnify')
+ await slide(-100)
+ assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])))
  assert.equal(await p.getAttribute('#magnify','aria-pressed'),'true')
  await p.evaluate(()=>{
    const original=document.body.classList.contains('dark')
