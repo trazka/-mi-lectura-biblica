@@ -195,7 +195,14 @@ async function test(){
      document.getElementById('zoomImage').dispatchEvent(event)
    }
  },dx)
+ const assertFullOpacity=async()=>{
+   await p.locator('#zoomImage').evaluate(img=>img.decode())
+   assert.deepEqual(await p.evaluate(()=>['magnify','zoomImage'].map(id=>getComputedStyle(document.getElementById(id)).opacity)),['1','1'])
+ }
+ await assertFullOpacity()
+ await p.hover('#magnify')
  await slide(-100)
+ await assertFullOpacity()
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[55][0])))
  await slide(100)
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])))
