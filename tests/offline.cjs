@@ -189,6 +189,16 @@ async function test(){
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[54][0])&&zoomImage.src===artURLs.get(54).url))
  await p.tap('#magnify')
  assert.equal(await p.getAttribute('#magnify','aria-pressed'),'true')
+ await p.evaluate(()=>{
+   const original=document.body.classList.contains('dark')
+   for(const dark of [false,true]){
+     document.body.classList.toggle('dark',dark)
+     const card=getComputedStyle(document.querySelector('main'))
+     const viewer=getComputedStyle(document.querySelector('#gallery'))
+     if(['backgroundColor','backgroundImage','color'].some(k=>card[k]!==viewer[k]))throw Error('Tema del visor incorrecto')
+   }
+   document.body.classList.toggle('dark',original)
+ })
  await p.tap('#gallery form button')
  assert.equal(await position(),offset)
  assert.equal(await p.innerText('#tabs [aria-pressed=true]'),'Todas')
