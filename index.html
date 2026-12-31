@@ -55,7 +55,10 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #list{overflow:visible}
 #list h3{margin:0;line-height:40px;font-size:16px;color:var(--accent)}
 .dark #list h3{color:var(--c)}
-#program article{min-height:64px;padding:4px 12px;border-radius:0}
+#program .thumb{flex:none;width:clamp(40px,12.5vw,48px);height:48px;border:none;background:none;padding:0;cursor:zoom-in}
+#program .thumb img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #20163035)}
+#program .locked{min-width:0;overflow-wrap:anywhere}
+#program article{min-height:64px;padding:4px 12px 4px 8px;border-radius:0}
 #program article a{border:0;padding:5px 0}
 #program article.current{background:#f1e9ff;border:1px solid #9773bd;border-radius:13px}
 .dark #program article.current{background:#413254}
@@ -118,7 +121,9 @@ body.dark main a{background:#e0ccff;color:#342050}
 #art.clay img,#zoomImage{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 6px 5px #22133255)}
 #gallery{width:min(94%,550px);padding:12px;background:linear-gradient(140deg,#412763,#7954a0);color:white}
 #gallery button{display:block;margin-left:auto;background:#ffffff18;border:0;color:white;width:44px;height:44px;font-size:23px;padding:0}
-#zoomImage{height:min(78vw,60vh,480px)}
+#imagePane{height:min(78vw,60vh,480px);overflow:auto;overscroll-behavior:contain}
+#gallery #magnify{width:100%;height:100%;background:none;cursor:zoom-in}
+#gallery #magnify[aria-pressed=true]{width:180%;height:180%;cursor:zoom-out}
 #gallery p{text-align:center;margin:14px auto 8px;font-size:16px}
 @media(max-width:570px){#art.clay{width:100%;height:clamp(186px,60vw,285px)}}
 @media(max-height:680px) and (max-width:570px){#art.clay{height:180px}}
@@ -151,7 +156,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.1</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.2</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -159,7 +164,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 <section id=overview aria-label="Resumen del plan">
 <div id=stats></div>
 </section>
-<dialog id=gallery aria-labelledby=caption><form method=dialog><button aria-label="Cerrar imagen">×</button></form><img id=zoomImage alt=""><p id=caption></p></dialog>
+<dialog id=gallery aria-labelledby=caption><form method=dialog><button aria-label="Cerrar imagen">×</button></form><div id=imagePane><button type=button id=magnify aria-label="Ampliar imagen" aria-pressed=false><img id=zoomImage alt=""></button></div><p id=caption></p></dialog>
 <main><div id="art"></div><div id=hero></div></main>
 <button id=showPlan aria-haspopup="dialog" aria-controls="program" style="width:100%;padding:15px;color:var(--accent);font-weight:600">Ver programa de lectura</button>
 
@@ -302,6 +307,8 @@ $('share').onclick=async()=>{
  catch{prompt('Copia el enlace de la app',url)}
 }
 $('list').onclick=e=>{
+ const thumb=e.target.closest('.thumb')
+ if(thumb)return openArt(Number(thumb.dataset.index))
  const item=e.target.closest('.locked')
  if(!item)return
  $('aheadTitle').textContent=item.querySelector('b').textContent
@@ -388,6 +395,12 @@ async function loadArt(){
    if(artURLs.has(i))URL.revokeObjectURL(artURLs.get(i).url)
    artURLs.set(i,{hash,url})
    dioramas[i]=title
+   const row=$('list').querySelector('article[data-index="'+i+'"]')
+   if(row){
+     const thumb=row.querySelector('.thumb img')
+     if(thumb)thumb.src=url
+     else row.insertAdjacentHTML('afterbegin',thumbnail(i))
+   }
    if($('art').dataset.day===String(i)){
      delete $('art').dataset.day
      drawArt(i)
@@ -421,6 +434,26 @@ async function loadArt(){
 addEventListener('load',syncArt)
 addEventListener('online',syncArt)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncArt()})
+function artSourceFor(i){
+ return artURLs.get(i)?.url||'dia-'+String(i+1).padStart(3,'0')+'.webp'
+}
+function thumbnail(i){
+ if(!dioramas[i])return ''
+ return '<button type="button" class="thumb" aria-haspopup="dialog" aria-label="Ver imagen de '+plan[i][0]+'" data-index="'+i+'"><img loading="lazy" decoding="async" alt="" src="'+artSourceFor(i)+'"></button>'
+}
+function setZoom(large){
+ const pane=$('imagePane')
+ $('magnify').setAttribute('aria-pressed',String(large))
+ pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2
+ pane.scrollTop=(pane.scrollHeight-pane.clientHeight)/2
+}
+$('magnify').onclick=()=>setZoom($('magnify').getAttribute('aria-pressed')!=='true')
+function openArt(i){
+ $('zoomImage').src=artSourceFor(i)
+ $('caption').textContent=plan[i][0]+' · '+dioramas[i]
+ $('gallery').showModal()
+ setZoom(false)
+}
 function drawArt(i){
  const art=$('art')
  if(art.dataset.day===String(i))return
@@ -433,13 +466,9 @@ function drawArt(i){
  button.setAttribute('aria-haspopup','dialog')
  image.alt=dioramas[i]
  image.onerror=()=>{if(art.contains(image))fallback()}
- image.src=artURLs.get(i)?.url||'dia-'+String(i+1).padStart(3,'0')+'.webp'
+ image.src=artSourceFor(i)
  button.append(image)
- button.onclick=()=>{
-   $('zoomImage').src=image.src
-   $('caption').textContent=plan[i][0]+' · '+image.alt
-   $('gallery').showModal()
- }
+ button.onclick=()=>openArt(i)
  art.classList.add('clay')
  art.replaceChildren(button)
 }
@@ -484,8 +513,9 @@ const locked=group&&!r[i]&&i!==j
 const control=locked?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':check(i)
 const short=new Date(base+i*day).toLocaleDateString('es-ES',{timeZone:'UTC',day:'numeric',month:'short'})
 const content='<b>'+title+'</b><small title="'+date(i,true)+'">'+(group?short:date(i))+' · '+(r[i]?'Leído':i<d?'<strong class=late>Atrasada</strong>':i===d?'Hoy':'Próxima')+'</small>'
-if(locked)return heading+'<article><button class="locked" aria-haspopup="dialog" data-url="'+url(i)+'"><span>'+content+'</span>'+control+'</button></article>'
-return heading+'<article class="'+(i===j?'current':'')+'"><a style="--c:'+color+'" href="'+url(i)+'">'+content+'</a>'+control+'</article>'
+const start=heading+'<article data-index="'+i+'" class="'+(i===j?'current':'')+'">'+(group?thumbnail(i):'')
+if(locked)return start+'<button class="locked" aria-haspopup="dialog" data-url="'+url(i)+'"><span>'+content+'</span>'+control+'</button></article>'
+return start+'<a style="--c:'+color+'" href="'+url(i)+'">'+content+'</a>'+control+'</article>'
 }).join('')||'<article>No hay lecturas en esta categoría.</article>'
 }
 const popup=$('overdue')
