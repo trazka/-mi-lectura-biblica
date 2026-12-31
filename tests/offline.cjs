@@ -201,6 +201,12 @@ async function test(){
  }
  await assertFullOpacity()
  await p.hover('#magnify')
+ await p.focus('#gallery form button')
+ await slide(-100)
+ assert(!await p.evaluate(()=>document.activeElement.matches('#gallery form button')))
+ await p.keyboard.press('Tab')
+ assert(await p.evaluate(()=>document.activeElement.matches('#gallery form button:focus-visible')))
+ await slide(100)
  await slide(-100)
  await assertFullOpacity()
  assert(await p.evaluate(()=>caption.textContent.startsWith(plan[55][0])))

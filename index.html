@@ -125,6 +125,10 @@ body.dark main a{background:#e0ccff;color:#342050}
 #gallery .pager button{font-size:30px;background:none}
 #gallery .pager button:disabled{opacity:.24;cursor:default}
 #imagePane:not(.zoomed){touch-action:pan-y pinch-zoom;overflow:hidden}
+#gallery:focus{outline:none}
+#gallery form button{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#gallery form button:focus{outline:none}
+#gallery form button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 #gallery button{display:block;margin-left:auto;background:#ffffff18;border:0;color:inherit;width:44px;height:44px;font-size:23px;padding:0}
 #imagePane{height:min(92vw,68vh,580px);overflow:auto;overscroll-behavior:contain}
 #gallery #magnify{width:100%;height:100%;background:none;cursor:zoom-in}
@@ -161,7 +165,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.5</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.6</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -169,7 +173,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 <section id=overview aria-label="Resumen del plan">
 <div id=stats></div>
 </section>
-<dialog id=gallery aria-labelledby=caption><form method=dialog><button aria-label="Cerrar imagen">×</button></form><div id=imagePane><button type=button id=magnify aria-label="Ampliar imagen" aria-pressed=false><img id=zoomImage alt=""></button></div><div class=pager><button id=prevArt aria-label="Imagen anterior">‹</button><p id=caption aria-live=polite></p><button id=nextArt aria-label="Imagen siguiente">›</button></div></dialog>
+<dialog id=gallery autofocus aria-labelledby=caption><form method=dialog><button aria-label="Cerrar imagen">×</button></form><div id=imagePane><button type=button id=magnify aria-label="Ampliar imagen" aria-pressed=false><img id=zoomImage alt=""></button></div><div class=pager><button id=prevArt aria-label="Imagen anterior">‹</button><p id=caption aria-live=polite></p><button id=nextArt aria-label="Imagen siguiente">›</button></div></dialog>
 <main><div id="art"></div><div id=hero></div></main>
 <button id=showPlan aria-haspopup="dialog" aria-controls="program" style="width:100%;padding:15px;color:var(--accent);font-weight:600">Ver programa de lectura</button>
 
@@ -479,6 +483,8 @@ imagePaneEl.addEventListener('touchend',e=>{
  const end=e.changedTouches[0],dx=end.clientX-start.clientX
  if(Math.abs(dx)<45||Math.abs(dx)<1.5*Math.abs(end.clientY-start.clientY))return
  e.preventDefault()
+ // El gesto no debe dejar el foco en la X en Safari.
+ if($('gallery').querySelector('form button:focus'))$('gallery').focus({preventScroll:true})
  moveArt(dx<0?1:-1)
 },{passive:false})
 $('gallery').onkeydown=e=>{
