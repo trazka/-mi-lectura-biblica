@@ -17,6 +17,7 @@ const pw=require('playwright'),assert=require('node:assert/strict'),fs=require('
  })
  await p.goto('https://test.local/index.html')
  const guide=p.frameLocator('#guideFrame')
+ assert(!await p.isVisible('#hideInstall'))
  if(device==='iPad')await guide.getByText('Ahora no').click()
  else if(steps){
  await guide.locator('.primary').click()
@@ -37,6 +38,16 @@ const pw=require('playwright'),assert=require('node:assert/strict'),fs=require('
  assert((await guide.locator('header').innerText()).includes('Paso 1 de '+steps))
  await p.click('#exitGuide')
  assert(await p.isVisible('#installHome'))
+ if(device!=='Android'){
+ await p.click('#installHome')
+ await guide.locator('header').waitFor()
+ await p.check('#hideInstall')
+ assert.match(await p.innerText('#guideHint'),/Ver programa de lectura → Ajustes del plan/)
+ await p.click('#exitGuide')
+ assert(!await p.isVisible('#installHome'))
+ await p.reload()
+ assert(!await p.isVisible('#installHome'))
+ }
  if(device==='Android'){
  await p.evaluate(()=>dispatchEvent(new Event('appinstalled')))
  assert(!await p.isVisible('#installHome'))
@@ -44,8 +55,16 @@ const pw=require('playwright'),assert=require('node:assert/strict'),fs=require('
  }
  await p.click('#showPlan');await p.click('#settings');await p.click('#installHelp')
  await guide.locator('header').waitFor()
+ if(steps&&device!=='Android'){
+ assert(await p.isChecked('#hideInstall'))
+ await p.uncheck('#hideInstall')
+ }else assert(!await p.isVisible('#hideInstall'))
  await p.click('#exitGuide')
  assert(await p.isVisible('#editor'))
+ if(steps&&device!=='Android'){
+ await p.reload()
+ assert(await p.isVisible('#installHome'))
+ }
  await p.close()
  console.log(device,'OK')
  }

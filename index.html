@@ -141,6 +141,10 @@ body.dark main a{background:#e0ccff;color:#342050}
 #guideFrame{display:block;border:none;width:100%;height:360px;color-scheme:normal}
 #exitGuide{position:absolute;right:8px;top:6px;width:44px;height:44px;font-size:24px;border:none;padding:0}
 #installHome:not([hidden]){display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;color:var(--accent);font-size:16px;font-weight:600}
+#guidePreference{border-top:1px solid var(--line);padding:6px 18px 10px;font-size:15px}
+#guidePreference label{margin:0;min-height:44px;cursor:pointer}
+#guidePreference input{margin:0;flex:none}
+#guideHint:not(:empty){padding:4px 0 6px;color:var(--accent);line-height:1.45}
 </style>
 <header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
 <button hidden type="button" id="installHome" aria-haspopup="dialog" aria-controls="installGuide">
@@ -152,6 +156,10 @@ Cómo instalar la app
 <dialog id=installGuide aria-label="Cómo instalar Mi lectura bíblica">
 <button type=button id=exitGuide aria-label="Cerrar tutorial">×</button>
 <iframe title="Guía de instalación" id=guideFrame></iframe>
+<div id=guidePreference hidden>
+<label><input type=checkbox id=hideInstall> No volver a mostrar este botón</label>
+<div id=guideHint role=status></div>
+</div>
 </dialog>
 <dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=pick>Fecha de inicio</label><button id=pick type=button aria-controls=calendar></button>
 <div id=calendar hidden>
@@ -179,7 +187,7 @@ Cómo instalar la app
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.10</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.11</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -725,9 +733,20 @@ const isTabletApple=/iPad/.test(platformUA)||(/Macintosh|MacIntel/.test(platform
 const mobileBrowser=isTabletApple||/iPhone|iPod|Android/.test(platformUA)
 const standaloneMode=matchMedia('(display-mode: standalone)')
 const launchedFromIcon=()=>navigator.standalone===true||standaloneMode.matches
+const hideInstallKey='biblia364-hide-install'
 let installedHere=false
+function canOfferInstall(){return mobileBrowser&&!launchedFromIcon()&&!installedHere}
+$('hideInstall').onchange=()=>{
+ const hidden=$('hideInstall').checked
+ if(hidden)localStorage.setItem(hideInstallKey,'1')
+ else localStorage.removeItem(hideInstallKey)
+ syncInstallButton()
+ $('guideHint').textContent=hidden?'Encuentra el tutorial en Ver programa de lectura → Ajustes del plan → Cómo instalar la aplicación.':'El botón volverá a aparecer en la pantalla principal.'
+ $('guidePreference').scrollIntoView({block:'nearest'})
+}
+addEventListener('storage',e=>{if(e.key===hideInstallKey)syncInstallButton()})
 function syncInstallButton(){
- $('installHome').hidden=!mobileBrowser||launchedFromIcon()||installedHere
+ $('installHome').hidden=!canOfferInstall()||localStorage.getItem(hideInstallKey)==='1'
 }
 standaloneMode.addEventListener('change',syncInstallButton)
 addEventListener('pageshow',syncInstallButton)
@@ -738,6 +757,9 @@ const guideSeen='biblia364-install-invite-v1'
 let pendingSetup=false
 function openGuide(invitation){
  pendingSetup=invitation&&first
+ $('guidePreference').hidden=invitation||!canOfferInstall()
+ $('hideInstall').checked=localStorage.getItem(hideInstallKey)==='1'
+ $('guideHint').textContent=''
  guideFrame.src='tutorial.html#'+(invitation?'invite':'help')+(data.dark?'-dark':'-light')
  guide.showModal()
  guide.scrollTop=0
