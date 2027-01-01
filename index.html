@@ -54,7 +54,6 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #list .due{color:#205e99}
 .dark #list .due{color:#a7d4ff}
 #list article small:has(strong){opacity:1}
-#hint{font-size:13px;margin:6px 0}
 #list{overflow:visible}
 #list h3{margin:0;line-height:40px;font-size:16px;color:var(--accent)}
 .dark #list h3{color:var(--c)}
@@ -190,7 +189,7 @@ Cómo instalar la app
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.12</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.13</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -209,12 +208,10 @@ Cómo instalar la app
 <form method=dialog><button autofocus>Cancelar</button></form></dialog>
 <dialog id=program aria-labelledby=planTitle>
 <div class=tools><h2 id=planTitle>Programa de lectura</h2>
-<button id=help aria-label="Cómo marcar las lecturas" aria-expanded=false><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
 <button id=settings aria-label="Ajustes del plan"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h4m4 0h8"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
 <button id=share aria-label="Compartir app"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></svg></button>
 <form method=dialog><button aria-label="Cerrar" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
 <div id=shareLabel role=status></div>
-<p id=hint hidden>Marca la primera lectura pendiente o desmarca la última leída. Toca el título o el candado para leer por adelantado sin marcar la lectura.</p>
 <div class=scrollPlan><div id=list></div><footer id=info>El progreso se guarda en este navegador.</footer>
 </div><button type=button id=returnReading hidden>Volver a mi lectura</button></dialog>
 <script src="art.js"></script><script src="plan.js"></script><script>
@@ -372,10 +369,6 @@ returnReading.onclick=()=>{
 }
 planScroll.addEventListener('scroll',updateReturnButton,{passive:true})
 new ResizeObserver(updateReturnButton).observe(planScroll)
-$('help').onclick=()=>{
- $('hint').hidden=!$('hint').hidden
- $('help').setAttribute('aria-expanded',String(!$('hint').hidden))
-}
 window.addEventListener("pageshow",render)
 function limits(){
  let next=plan.findIndex((_,i)=>!data.read[i])
