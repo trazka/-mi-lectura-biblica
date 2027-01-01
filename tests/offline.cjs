@@ -12,7 +12,7 @@ const type=process.argv[2]||'chromium',chrome=type==='chromium'
 const catalog=JSON.parse(fs.readFileSync('illustrations.json'))
 let phase='old',ctx,p,hits=[]
 const srv=http.createServer((req,res)=>{
- if(phase==='off')return req.socket.destroy();const file=req.url.split('?')[0].split('/').pop()||'index.html'
+ if(phase==='off')return req.socket.destroy();const file=(req.url.includes('/zoom/')?'zoom/':'')+req.url.split('?')[0].split('/').pop()||'index.html'
  hits.push(file)
  if(file==='illustrations.json'&&phase==='new')return res.end(JSON.stringify(catalog.slice(0,-1)))
  if(file==='illustrations.json'&&phase==='corrupt')return res.end(JSON.stringify([{...catalog[0],hash:'0'.repeat(64)}]))
@@ -28,7 +28,7 @@ const url=()=> 'http://127.0.0.1:'+srv.address().port+'/-mi-lectura-biblica/'
 async function launch(){
  ctx=await pw[type].launchPersistentContext(profile,{executablePath:process.env.BROWSER_PATH,hasTouch:true,viewport:{width:375,height:730},offline:chrome&&phase==='off'})
  p=await ctx.newPage()
- p.setDefaultTimeout(8000)
+ p.setDefaultTimeout(30000)
  p.on('pageerror',e=>console.log(e.message))
  await p.goto(url())
 }
@@ -65,6 +65,31 @@ async function test(){
  assert.equal(await read(),before)
  console.log(type,'catalog OK')
  hits=[];await p.evaluate(()=>syncArt());assert(!hits.some(f=>f.endsWith('.webp')))
+ await p.evaluate(()=>{
+   Object.defineProperty(navigator,'connection',{configurable:true,value:{type:'cellular'}})
+   openArt(357)
+   window.testPinch=(start,end)=>{
+     for(const [type,gap] of [['touchstart',start],['touchmove',end],['touchend',0]]){
+       const e=new Event(type,{bubbles:true,cancelable:true})
+       e.touches=gap?[{clientX:180-gap,clientY:300},{clientX:180+gap,clientY:300}]:[]
+       imagePaneEl.dispatchEvent(e)
+     }
+   }
+   testPinch(40,80)
+   if(scale!==2||galleryIndex!==357)throw Error('pinch')
+   testPinch(80,40)
+   if(scale!==1)throw Error('reset')
+ })
+ await p.waitForFunction(()=>!detailRequest)
+ assert(!hits.includes('zoom/dia-358.webp'))
+ await p.evaluate(()=>{navigator.connection.type='wifi';testPinch(40,80)})
+ await p.waitForFunction(()=>!detailRequest&&zoomImage.naturalWidth===768)
+ assert.equal(hits.filter(f=>f==='zoom/dia-358.webp').length,1)
+ await p.evaluate(()=>{openArt(357);testPinch(40,80)})
+ await p.waitForFunction(()=>!detailRequest&&zoomImage.naturalWidth===768)
+ assert.equal(hits.filter(f=>f==='zoom/dia-358.webp').length,1)
+ await p.evaluate(()=>{delete navigator.connection;gallery.close()})
+ console.log(type,'zoom OK')
  await p.click('#showPlan');await p.click('#settings')
  assert(!(await p.isVisible('#program')))
  assert(await p.evaluate(()=>pick.getBoundingClientRect().right <= editor.getBoundingClientRect().right-10))

@@ -124,14 +124,14 @@ body.dark main a{background:#e0ccff;color:#342050}
 #gallery .pager{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:6px 0}
 #gallery .pager button{font-size:30px;background:none}
 #gallery .pager button:disabled{opacity:.24;cursor:default}
-#imagePane:not(.zoomed){touch-action:pan-y pinch-zoom;overflow:hidden}
+#imagePane:not(.zoomed){touch-action:pan-y;overflow:hidden}
 #gallery:focus{outline:none}
 #gallery form button{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
 #gallery form button:focus{outline:none}
 #gallery form button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 #gallery button{display:block;margin-left:auto;background:#ffffff18;border:0;color:inherit;width:44px;height:44px;font-size:23px;padding:0}
 #imagePane .neighbor{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 5px #22133255)}
-#imagePane{position:relative;height:min(92vw,68vh,580px);overflow:auto;overscroll-behavior:contain}
+#imagePane{touch-action:pan-x pan-y;position:relative;height:min(92vw,68vh,580px);overflow:auto;overscroll-behavior:contain}
 #gallery #magnify{width:100%;height:100%;background:none;cursor:zoom-in}
 #gallery #magnify[aria-pressed=true]{width:180%;height:180%;cursor:zoom-out}
 #gallery p{text-align:center;margin:4px auto;font-size:16px}
@@ -166,7 +166,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.7</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.8</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -452,14 +452,53 @@ function thumbnail(i){
  if(!dioramas[i])return ''
  return '<button type="button" class="thumb" aria-haspopup="dialog" aria-label="Ver imagen de '+plan[i][0]+'" data-index="'+i+'"><img loading="lazy" decoding="async" alt="" src="'+artSourceFor(i)+'"></button>'
 }
-function setZoom(large){
- const pane=$('imagePane')
- pane.classList.toggle('zoomed',large)
- $('magnify').setAttribute('aria-pressed',String(large))
- pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2
- pane.scrollTop=(pane.scrollHeight-pane.clientHeight)/2
+let scale=1,pinch=null,detailURL,detailRequest
+function clearDetail(){
+ detailRequest?.abort()
+ detailRequest=null
+ if(detailURL)URL.revokeObjectURL(detailURL)
+ detailURL=null
 }
-$('magnify').onclick=()=>!settling&&setZoom($('magnify').getAttribute('aria-pressed')!=='true')
+async function showDetail(i){
+ if(detailURL||detailRequest)return
+ const controller=detailRequest=new AbortController()
+ try{
+   const url=new URL('zoom/dia-'+String(i+1).padStart(3,'0')+'.webp',artSource)
+   const cache=await caches.open('biblia-zoom-v1')
+   let response=await cache.match(url)
+   const cached=!!response
+   if(!cached){
+     const net=navigator.connection
+     if(!navigator.onLine||net?.saveData||net?.type!=='wifi')return
+     response=await fetch(url,{signal:controller.signal,credentials:'omit'})
+     if(!response.ok||!response.headers.get('Content-Type')?.startsWith('image/webp'))return
+   }
+   const blob=await response.blob()
+   if(controller.signal.aborted)return
+   const img=new Image()
+   img.src=detailURL=URL.createObjectURL(blob)
+   try{await img.decode()}catch{if(detailRequest===controller)clearDetail();return}
+   if(controller.signal.aborted)return
+   $('zoomImage').src=img.src
+   if(!cached)await cache.put(url,new Response(blob,{headers:{'Content-Type':'image/webp'}}))
+ }catch{}finally{if(detailRequest===controller)detailRequest=null}
+}
+function resizeArt(value,x,y){
+ scale=Math.min(4,Math.max(1,value))
+ imagePaneEl.classList.toggle('zoomed',scale>1)
+ face.setAttribute('aria-pressed',String(scale>1))
+ face.style.width=face.style.height=scale*100+'%'
+ imagePaneEl.scrollLeft=x
+ imagePaneEl.scrollTop=y
+}
+function setZoom(large){
+ const k=large?1.8:1
+ resizeArt(k,(k-1)*imagePaneEl.clientWidth/2,(k-1)*imagePaneEl.clientHeight/2)
+ if(large)showDetail(galleryIndex)
+}
+$('magnify').onclick=()=>!settling&&!pinch&&setZoom(scale===1)
+$('prevArt').onclick=()=>moveArt(-1)
+$('nextArt').onclick=()=>moveArt(1)
 let galleryIndex=0,artTouch=null
 function adjacentArt(step){
  let i=galleryIndex+step
@@ -481,7 +520,7 @@ function resetCards(){
  neighbor.hidden=true
  neighbor.removeAttribute('src')
 }
-$('gallery').addEventListener('close',resetCards)
+$('gallery').addEventListener('close',()=>{pinch=null;clearDetail();resetCards()})
 function placeCards(dx){
  const step=dx<0?1:-1,i=adjacentArt(step)
  const span=imagePaneEl.clientWidth+12
@@ -517,13 +556,33 @@ function moveArt(step){
 }
 $('prevArt').onclick=()=>moveArt(-1)
 $('nextArt').onclick=()=>moveArt(1)
+function fingers([a,b]){
+ const r=imagePaneEl.getBoundingClientRect()
+ return {x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top,
+ distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+}
 imagePaneEl.addEventListener('touchstart',e=>{
+ if(e.touches.length===2){
+   e.preventDefault()
+   resetCards()
+   const {x,y,distance}=fingers(e.touches)
+   pinch={x:(imagePaneEl.scrollLeft+x)/scale,y:(imagePaneEl.scrollTop+y)/scale,distance,scale}
+   return
+ }
  if(settling)return
  if(e.touches.length!==1||imagePaneEl.classList.contains('zoomed'))return resetCards()
  const t=e.touches[0]
  artTouch={x:t.clientX,y:t.clientY,drag:false}
-},{passive:true})
+},{passive:false})
 imagePaneEl.addEventListener('touchmove',e=>{
+ if(pinch&&e.touches.length===2){
+   e.preventDefault()
+   const {x,y,distance}=fingers(e.touches)
+   const k=Math.min(4,Math.max(1,pinch.scale*distance/pinch.distance))
+   resizeArt(k,pinch.x*k-x,pinch.y*k-y)
+   if(k>1.05)showDetail(galleryIndex)
+   return
+ }
  if(!artTouch)return
  const t=e.touches[0],dx=t.clientX-artTouch.x
  if(!artTouch.drag){
@@ -534,8 +593,9 @@ imagePaneEl.addEventListener('touchmove',e=>{
  if(e.cancelable)e.preventDefault()
  placeCards(dx)
 },{passive:false})
-imagePaneEl.addEventListener('touchcancel',()=>{if(artTouch)resetCards()})
+imagePaneEl.addEventListener('touchcancel',()=>{pinch=null;if(artTouch)resetCards()})
 imagePaneEl.addEventListener('touchend',e=>{
+ if(pinch){e.preventDefault();pinch=null;return}
  const start=artTouch
  artTouch=null
  if(!start||e.touches.length)return
@@ -558,6 +618,8 @@ function updatePager(){
  $('nextArt').disabled=adjacentArt(1)===null
 }
 function openArt(i){
+ clearDetail()
+ pinch=null
  galleryIndex=i
  updatePager()
  $('zoomImage').src=artSourceFor(i)
