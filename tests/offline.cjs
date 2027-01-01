@@ -12,7 +12,7 @@ const type=process.argv[2]||'chromium',chrome=type==='chromium'
 const catalog=JSON.parse(fs.readFileSync('illustrations.json'))
 let phase='old',ctx,p,hits=[]
 const srv=http.createServer((req,res)=>{
- if(phase==='off')return req.socket.destroy();const file=(req.url.includes('/zoom/')?'zoom/':'')+req.url.split('?')[0].split('/').pop()||'index.html'
+ if(phase==='off')return req.socket.destroy();const file=(req.url.includes('/zoom/')?'zoom/':req.url.includes('/tutorial-ios/')?'tutorial-ios/':'')+req.url.split('?')[0].split('/').pop()||'index.html'
  hits.push(file)
  if(file==='illustrations.json'&&phase==='new')return res.end(JSON.stringify(catalog.slice(0,-1)))
  if(file==='illustrations.json'&&phase==='corrupt')return res.end(JSON.stringify([{...catalog[0],hash:'0'.repeat(64)}]))

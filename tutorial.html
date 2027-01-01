@@ -74,6 +74,12 @@ figure.ios:has(.capture){padding:12px 4px 31px}
 .capture .hand{top:77%;right:4%;width:clamp(29px,10vw,40px)}
 .capture.mas .hand,.capture.icono .hand{right:-17%;top:52%}
 .capture.mas .hand{transform:rotate(-32deg);right:-22%}
+body.inline{background:var(--card)}
+.inline main{padding:0;max-width:none}
+.inline section{box-shadow:none}
+.inline nav,.inline footer,.inline header button{display:none}
+.inline header{height:34px}
+.inline .big{margin-top:18px}
 </style>
 <main>
 <nav><button id="ios" onclick="start(false)">iPhone</button><button id="android" onclick="start(true)">Android</button><button id="theme" onclick="toggleTheme()">Tema</button></nav>
@@ -121,42 +127,53 @@ const shortcut=[
  ['Crea un acceso directo','Si Chrome solo ofrece «Crear acceso directo», tócalo. El icono abrirá la página en Chrome.',sheet(row('Crear acceso directo','↗',true))],
  ['Confirma el nombre','Conserva el nombre y toca «Agregar» o «Añadir».',sheet(appRow+'<div class="blue">Cancelar　　 '+hit('Agregar')+'</div>')],
  ['Coloca el icono','Si tu teléfono te pregunta dónde colocarlo, toca «Agregar automáticamente» o arrastra el icono a la pantalla de inicio.',sheet(appRow+row('Agregar automáticamente','',true))]]
+const embedded=parent!==window&&/^#(invite|help)-/.test(location.hash)
+const ipad=/iPad/.test(navigator.userAgent)||(/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints>1)
+const padStart=['Toca Compartir en Safari','En la barra superior del iPad, busca el cuadrado con la flecha hacia arriba. Si está oculto, abre el menú de la barra.',bar('◫　‹　› '+url+hit(share)+' ＋')]
+const padSteps=[padStart,['Busca Agregar a Inicio','Desliza hacia arriba en el menú Compartir. Si ves «Ver más», tócalo para desplegar la lista. Las capturas siguientes son de iPhone y pueden variar en tu iPad.',apple[3][2]],...apple.slice(4)]
+const appleSteps=ipad?padSteps:apple
 let android,steps,i
 function toggleTheme(){ $('theme').textContent=document.body.classList.toggle('dark')?'Tema claro':'Tema oscuro' }
 function start(os){
  android=os
  $('ios').setAttribute('aria-pressed',!os)
  $('android').setAttribute('aria-pressed',os)
- steps=[...(os?chrome:apple)]
+ steps=[...(os?chrome:appleSteps)]
  i=-1
  $('screen').innerHTML='<img src="192.png" class="big" alt=""><h1>Mi lectura bíblica</h1><p>¿Quieres abrir la app con un toque desde tu pantalla de inicio?</p><div class="actions"><button class="primary" onclick="go(0)">Muéstrame cómo instalarla</button></div><button onclick="closeDemo()">Ahora no</button>'
 }
 function closeDemo(){
+ if(embedded)return parent.postMessage('close-guide',location.origin)
  $('screen').innerHTML=logo+'<p>Puedes repetir la práctica o abrir la app desde el enlace de abajo.</p><button onclick="start(android)">Volver a la bienvenida</button>'
 }
 function branch(){
  if(android)steps=[...chrome.slice(0,2),...shortcut,home]
- else steps=[...apple.slice(0,3),...edit,...apple.slice(3)]
- go(android?2:3)
+ else steps=[...appleSteps.slice(0,ipad?1:3),...edit,...appleSteps.slice(ipad?1:3)]
+ go(android?2:ipad?1:3)
 }
 function go(n){
  if(n<0)return start(android)
  if(n>=steps.length)return closeDemo()
  if(android&&n<2)steps=[...chrome]
- if(!android&&n<3)steps=[...apple]
+ if(!android&&n<(ipad?1:3))steps=[...appleSteps]
  i=n
  const step=steps[i],last=step===home
  let alt=''
  if(step===apple[0])alt='<button class="extra" onclick="go(2)">Ya toqué Compartir</button>'
- if(step===apple[3]&&!steps.includes(edit[0]))alt='<button class="extra" onclick="branch()">No veo Agregar a Inicio</button>'
+ if((step===apple[3]||step===padSteps[1])&&!steps.includes(edit[0]))alt='<button class="extra" onclick="branch()">No veo Agregar a Inicio</button>'
  if(step===chrome[1])alt='<button class="extra" onclick="go(3)">Veo Instalar aplicación</button>'
  if(step===chrome[2]||step===chrome[1])alt+='<button class="extra" onclick="branch()">Solo veo Crear acceso directo</button>'
- $('screen').innerHTML='<header>'+(android?'Chrome':'Safari')+' · Paso '+(i+1)+' de '+steps.length+'<button aria-label="Cerrar" onclick="closeDemo()">×</button></header><figure class="'+(android?'android ':apple.includes(step)?'ios ':'')+(last&&android?'home':'')+'">'+(last&&!android?screenshot('icono','Icono Mi lectura en Inicio',18,9,64,60):step[2])+'</figure><h1>'+step[0]+'</h1><p>'+(!android&&last?step[1].split(' Si usas')[0]:step[1])+'</p><div class="actions"><button onclick="go(i-1)">Atrás</button><button class="primary" onclick="go(i+1)">'+(last?'Entendido':'Siguiente')+'</button></div>'+alt
+ $('screen').innerHTML='<header>'+(android?'Chrome':ipad?'Safari en iPad':'Safari')+' · Paso '+(i+1)+' de '+steps.length+'<button aria-label="Cerrar" onclick="closeDemo()">×</button></header><figure class="'+(android?'android ':(apple.includes(step)||step===padSteps[1])?'ios ':'')+(last&&android?'home':'')+'">'+(last&&!android?screenshot('icono','Icono Mi lectura en Inicio',18,9,64,60):step[2])+'</figure><h1>'+step[0]+'</h1><p>'+(!android&&last?step[1].split(' Si usas')[0]:step[1])+'</p><div class="actions"><button onclick="go(i-1)">Atrás</button><button class="primary" onclick="go(i+1)">'+(last?'Entendido':'Siguiente')+'</button></div>'+alt
  document.querySelectorAll('.target').forEach(el=>el.onclick=()=>go(i+1))
  window.scrollTo(0,0)
 }
-if(matchMedia('(prefers-color-scheme:dark)').matches)toggleTheme()
+if(embedded){
+ document.body.classList.add('inline')
+ new ResizeObserver(()=>parent.postMessage({guideHeight:Math.ceil($('screen').getBoundingClientRect().height)},location.origin)).observe($('screen'))
+}
+if(embedded?location.hash.endsWith('-dark'):matchMedia('(prefers-color-scheme:dark)').matches)toggleTheme()
 else $('theme').textContent='Tema oscuro'
 start(/Android/i.test(navigator.userAgent))
+if(embedded&&location.hash.startsWith('#help-'))go(0)
 </script>
 </html>

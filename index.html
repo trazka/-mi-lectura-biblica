@@ -137,10 +137,17 @@ body.dark main a{background:#e0ccff;color:#342050}
 #gallery p{text-align:center;margin:4px auto;font-size:16px}
 @media(max-width:570px){#art.clay{width:100%;height:clamp(186px,60vw,285px)}}
 @media(max-height:680px) and (max-width:570px){#art.clay{height:180px}}
+#installGuide{padding:0;width:min(94vw,435px);max-height:90vh;max-height:90dvh;overflow:auto}
+#guideFrame{display:block;border:none;width:100%;height:360px;color-scheme:normal}
+#exitGuide{position:absolute;right:8px;top:6px;width:44px;height:44px;font-size:24px;border:none;padding:0}
 </style>
 <header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
 <div hidden id=updateNotice role=status><div class=pair style="padding:12px;background:var(--card);border-radius:14px"><small id=updateMsg>Nueva versión disponible</small><button id=updateBtn style="background:#694499;color:white">Actualizar aplicación</button></div></div>
 <dialog id=overdue aria-labelledby=lateHeading><div class=pair><h2 id=lateHeading>Lecturas atrasadas</h2><form method=dialog><button autofocus>Cerrar</button></form></div><div id=lateRows aria-live=polite></div></dialog>
+<dialog id=installGuide aria-label="Cómo instalar Mi lectura bíblica">
+<button type=button id=exitGuide aria-label="Cerrar tutorial">×</button>
+<iframe title="Guía de instalación" id=guideFrame></iframe>
+</dialog>
 <dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=pick>Fecha de inicio</label><button id=pick type=button aria-controls=calendar></button>
 <div id=calendar hidden>
 <div id=monthBar><button type=button id=prevMonth aria-label="Mes anterior">‹</button><select id=month aria-label=Mes></select><input type=number inputmode=numeric min=1900 max=9998 id=year aria-label=Año><button type=button id=nextMonth aria-label="Mes siguiente">›</button></div>
@@ -148,6 +155,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 <button type=button id=closeCalendar>Volver sin cambiar</button></div>
 <input hidden type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav id=dateActions><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form>
 <div id=extras>
+<button type=button id=installHelp>Cómo instalar la aplicación</button>
 <details id=reminders>
 <summary><b>Recordatorios</b></summary>
 <div id=rForm hidden>
@@ -166,7 +174,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.8</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.9</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -706,7 +714,39 @@ if($('program').open){
  $('list').innerHTML=rows(filterIndex,true)
 }
 }
-if(first)save();else render();if(first)edit(true);setInterval(()=>{if(now!==today()){now=today();render()}},15000)
+const guide=$('installGuide'),guideFrame=$('guideFrame')
+const platformUA=navigator.userAgent
+const isTabletApple=/iPad/.test(platformUA)||(/Macintosh|MacIntel/.test(platformUA+' '+navigator.platform)&&navigator.maxTouchPoints>1)
+const mobileBrowser=isTabletApple||/iPhone|iPod|Android/.test(platformUA)
+const launchedFromIcon=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches
+const guideSeen='biblia364-install-invite-v1'
+let pendingSetup=false
+function openGuide(invitation){
+ pendingSetup=invitation&&first
+ guideFrame.src='tutorial.html#'+(invitation?'invite':'help')+(data.dark?'-dark':'-light')
+ guide.showModal()
+ guide.scrollTop=0
+}
+$('installHelp').onclick=()=>openGuide(false)
+$('exitGuide').onclick=()=>guide.close()
+dismissOnBackdrop(guide,()=>guide.close())
+guide.onclose=()=>{
+ localStorage.setItem(guideSeen,'1')
+ guideFrame.removeAttribute('src')
+ if(pendingSetup){pendingSetup=false;edit(true)}
+}
+addEventListener('message',e=>{
+ if(!guide.open||e.origin!==location.origin||e.source!==guideFrame.contentWindow)return
+ if(e.data==='close-guide')guide.close()
+ else if(Number.isFinite(e.data?.guideHeight)){
+   guideFrame.style.height=Math.min(1200,e.data.guideHeight)+'px'
+   guide.scrollTop=0
+ }
+})
+if(first)save();else render()
+if(mobileBrowser&&!launchedFromIcon()&&!localStorage.getItem(guideSeen))openGuide(true)
+else if(first)edit(true)
+setInterval(()=>{if(now!==today()){now=today();render()}},15000)
 $('exportPlan').onclick=()=>{
  const backup={app:'biblia364',format:1,data}
  const a=document.createElement('a')
@@ -890,7 +930,7 @@ function showPrefs(){
 }
 showPrefs()
 function available(){
- if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)return 'En Safari, usa Compartir → Agregar a inicio y abre la app desde su icono.'
+ if((isTabletApple||/iPhone|iPod/.test(platformUA))&&!launchedFromIcon())return 'En Safari, usa Compartir → Agregar a inicio y abre la app desde su icono.'
  if(!('Notification'in window&&'PushManager'in window&&'serviceWorker'in navigator))return 'Este navegador no admite avisos web.'
  if(!pushURL)return 'El servicio de avisos aún no está conectado.'
 }
