@@ -164,6 +164,12 @@ async function test(){
    await p.evaluate(()=>planScroll.scrollTop=planScroll.scrollHeight)
    await p.tap('#returnReading')
    await p.waitForSelector('#returnReading',{state:'hidden'})
+   assert(!await p.evaluate(()=>document.activeElement.matches('#list .current a')))
+   await p.evaluate(()=>planScroll.scrollTop=planScroll.scrollHeight)
+   await p.focus('#returnReading')
+   await p.keyboard.press('Enter')
+   await p.waitForSelector('#returnReading',{state:'hidden'})
+   assert(await p.evaluate(()=>document.activeElement.matches('#list .current a')))
    await p.touchscreen.tap(3,3)
  }
  await p.evaluate(()=>{data.read=Object.fromEntries(plan.map((_,i)=>[i,i<180]))})

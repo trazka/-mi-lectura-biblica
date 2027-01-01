@@ -192,7 +192,7 @@ Cómo instalar la app
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.15</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.16</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -372,7 +372,7 @@ function watchPlan(){
  planSize.observe(planScroll)
 }
 watchPlan()
-function returnToReading(){
+function returnToReading(focusLink=false){
  // Safari puede seguir aplicando la inercia al contenedor tras cambiar scrollTop.
  // Sustituimos solo ese contenedor y conservamos las filas y sus eventos.
  const old=planScroll
@@ -383,9 +383,10 @@ function returnToReading(){
  old.replaceWith(planScroll)
  watchPlan()
  locateReading()
- $('list').querySelector('.current a')?.focus({preventScroll:true})
+ if(focusLink)$('list').querySelector('.current a')?.focus({preventScroll:true})
 }
-returnReading.onclick=returnToReading
+// Solo el teclado y la activación asistida necesitan trasladar el foco al enlace.
+returnReading.onclick=event=>returnToReading(event.detail===0)
 returnReading.addEventListener("touchstart",event=>{
  if(event.touches.length!==1)return
  event.preventDefault()
