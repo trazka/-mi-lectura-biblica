@@ -169,7 +169,25 @@ async function test(){
  await p.evaluate(()=>{data.read=Object.fromEntries(plan.map((_,i)=>[i,i<180]))})
  await p.click('#showPlan')
  assert(await p.evaluate(()=>Math.abs(document.querySelector('#list .current').getBoundingClientRect().top-planScroll.getBoundingClientRect().top)<80))
- await p.evaluate(()=>planScroll.scrollTop=0)
+ await p.evaluate(()=>{
+   planScroll.scrollTop=0
+   window.oldScroll=planScroll
+   planScroll.scrollTo({top:3000,behavior:'smooth'})
+ })
+ await p.tap('#returnReading')
+ await p.waitForSelector('#returnReading',{state:'hidden'})
+ await p.evaluate(async()=>{
+   const top=planScroll.scrollTop
+   if(top<3000)throw Error('No volvió a la lectura')
+   for(let i=0;i<12;i++){
+     await new Promise(requestAnimationFrame)
+     window.oldScroll.scrollTop+=90
+     if(planScroll.scrollTop!==top||!returnReading.hidden)throw Error('Continuó la inercia')
+   }
+   delete window.oldScroll
+ })
+ await p.evaluate(()=>planScroll.scrollTop+=1500)
+ await p.waitForSelector('#returnReading')
  await p.tap('#returnReading')
  await p.waitForSelector('#returnReading',{state:'hidden'})
  await p.evaluate(()=>{data.read=Object.fromEntries(plan.map((_,i)=>[i,true]));render()})

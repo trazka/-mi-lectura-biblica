@@ -192,7 +192,7 @@ Cómo instalar la app
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.14</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.15</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -349,7 +349,7 @@ $('list').onclick=e=>{
  $('ahead').showModal()
 }
 $('aheadLink').onclick=()=>$('ahead').close()
-const planScroll=$('program').querySelector('.scrollPlan')
+let planScroll=$('program').querySelector('.scrollPlan')
 const returnReading=$('returnReading')
 function updateReturnButton(){
  const current=$('list').querySelector('.current')
@@ -366,12 +366,31 @@ function locateReading(){
  planScroll.scrollTop+=offset
  updateReturnButton()
 }
-returnReading.onclick=()=>{
+const planSize=new ResizeObserver(updateReturnButton)
+function watchPlan(){
+ planScroll.addEventListener('scroll',updateReturnButton,{passive:true})
+ planSize.observe(planScroll)
+}
+watchPlan()
+function returnToReading(){
+ // Safari puede seguir aplicando la inercia al contenedor tras cambiar scrollTop.
+ // Sustituimos solo ese contenedor y conservamos las filas y sus eventos.
+ const old=planScroll
+ planSize.unobserve(old)
+ old.removeEventListener('scroll',updateReturnButton)
+ planScroll=old.cloneNode(false)
+ planScroll.append(...old.childNodes)
+ old.replaceWith(planScroll)
+ watchPlan()
  locateReading()
  $('list').querySelector('.current a')?.focus({preventScroll:true})
 }
-planScroll.addEventListener('scroll',updateReturnButton,{passive:true})
-new ResizeObserver(updateReturnButton).observe(planScroll)
+returnReading.onclick=returnToReading
+returnReading.addEventListener("touchstart",event=>{
+ if(event.touches.length!==1)return
+ event.preventDefault()
+ returnToReading()
+},{passive:false})
 window.addEventListener("pageshow",render)
 function limits(){
  let next=plan.findIndex((_,i)=>!data.read[i])
