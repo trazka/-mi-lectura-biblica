@@ -142,6 +142,12 @@ async function test(){
    await p.evaluate(days=>{data.date=new Date(today()-days*day).toISOString().slice(0,10)},days)
    await p.click('#showPlan')
    assert.equal(await p.locator('#tabs, #help, #hint').count(),0)
+   if(days===6){
+     await p.tap('#list article[data-index="1"] .thumb')
+     await p.tap('#gallery form button')
+     await p.evaluate(()=>document.getElementById('program').focus({preventScroll:true}))
+     assert.equal(await p.locator('#program').evaluate(el=>getComputedStyle(el).outlineStyle),'none')
+   }
    assert.equal(await p.locator('#list article').count(),364)
    assert.equal(await p.locator('#list .late').count(),days===6?3:days-2)
    assert.equal(await p.locator('#list .due').count(),1)
@@ -170,6 +176,7 @@ async function test(){
    await p.keyboard.press('Enter')
    await p.waitForSelector('#returnReading',{state:'hidden'})
    assert(await p.evaluate(()=>document.activeElement.matches('#list .current a')))
+   assert.notEqual(await p.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'none')
    await p.touchscreen.tap(3,3)
  }
  await p.evaluate(()=>{data.read=Object.fromEntries(plan.map((_,i)=>[i,i<180]))})
