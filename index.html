@@ -42,15 +42,18 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #behind{padding:4px 0}
 #share{display:flex;align-items:center;justify-content:center;gap:6px;padding-inline:4px;min-height:44px}#share svg{color:inherit;flex:none}@media(max-width:380px){#actions button{font-size:13px;padding-inline:3px}}
 #program[open]{gap:10px}
-.tools,#tabs{display:flex;align-items:center}
-#program .tools button,#tabs button,#help{padding:0;background:transparent;color:var(--accent);border:0;width:40px;height:40px;flex:none}
+.tools{display:flex;align-items:center}
+#program .tools button{padding:0;background:transparent;color:var(--accent);border:0;width:38px;height:40px;flex:none}
 #program .tools form button{background:var(--line);border-radius:50%;color:inherit;width:34px;height:34px}
 #planTitle{flex:1;font-size:17px;letter-spacing:-.45px}
-#tabs{background:var(--line);padding:4px;border-radius:12px}
-.dark #tabs{background:#19171f}
-#tabs button{flex:1 0 auto;width:auto;font-size:13px;color:inherit;height:34px;border-radius:9px}
-#tabs button[aria-pressed=true]{background:#694499;color:white;font-weight:600}
-#help{float:right;position:relative}
+#returnReading{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#694499;color:white;font-weight:600;border:none;font-size:15px;border-radius:24px;box-shadow:0 3px 12px #15102c45;white-space:nowrap;min-height:44px;padding:10px 17px}
+#program .scrollPlan{min-height:0;scroll-padding-bottom:55px;overflow-anchor:none}
+#program #info{padding-bottom:62px}
+#list .late{color:#b42241}
+.dark #list .late{color:#ffadb9}
+#list .due{color:#205e99}
+.dark #list .due{color:#a7d4ff}
+#list article small:has(strong){opacity:1}
 #hint{font-size:13px;margin:6px 0}
 #list{overflow:visible}
 #list h3{margin:0;line-height:40px;font-size:16px;color:var(--accent)}
@@ -69,7 +72,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #program article input:checked:after{content:"✓";display:block;text-align:center;line-height:19px}
 #shareLabel:empty{display:none}
 #shareLabel{font-size:13px;text-align:center}
-@media(max-width:375px){#program{padding:10px}#tabs button{font-size:12px}#planTitle{font-size:15px}#program .tools button{width:34px}}
+@media(max-width:375px){#program{padding:10px}#planTitle{font-size:15px}#program .tools button{width:34px}}
 
 #program #list{padding-inline:5px;clear:both}
 #program article.current{border:0;box-shadow:inset 0 0 0 1.5px #9773bd}
@@ -104,7 +107,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 @media(prefers-reduced-motion:no-preference){
 #checkUpdates[aria-busy=true] svg{animation:rotateIcon .9s linear infinite}
 @keyframes rotateIcon{to{transform:rotate(360deg)}}}
-#tabs,.scrollPlan{touch-action:pan-y pinch-zoom}
+.scrollPlan{touch-action:pan-y pinch-zoom}
 #reminders summary{justify-content:space-between}
 #reminders{border-bottom:1px solid var(--line)}
 #rForm,#rDays{display:grid;gap:8px}
@@ -187,7 +190,7 @@ Cómo instalar la app
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.11</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.12</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -206,15 +209,14 @@ Cómo instalar la app
 <form method=dialog><button autofocus>Cancelar</button></form></dialog>
 <dialog id=program aria-labelledby=planTitle>
 <div class=tools><h2 id=planTitle>Programa de lectura</h2>
+<button id=help aria-label="Cómo marcar las lecturas" aria-expanded=false><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
 <button id=settings aria-label="Ajustes del plan"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h4m4 0h8"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
 <button id=share aria-label="Compartir app"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></svg></button>
 <form method=dialog><button aria-label="Cerrar" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
 <div id=shareLabel role=status></div>
-<div id=tabs role=group aria-label="Filtrar lecturas"><button data-f=2>Pendientes</button><button data-f=1>Atrasadas</button><button data-f=3>Leídas</button><button data-f=0>Todas</button></div>
-<div class=scrollPlan><button id=help aria-label="Cómo marcar las lecturas" aria-expanded=false><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
 <p id=hint hidden>Marca la primera lectura pendiente o desmarca la última leída. Toca el título o el candado para leer por adelantado sin marcar la lectura.</p>
-<div id=list></div><footer id=info>El progreso se guarda en este navegador.</footer>
-</div></dialog>
+<div class=scrollPlan><div id=list></div><footer id=info>El progreso se guarda en este navegador.</footer>
+</div><button type=button id=returnReading hidden>Volver a mi lectura</button></dialog>
 <script src="art.js"></script><script src="plan.js"></script><script>
 const $=id=>document.getElementById(id),day=86400000,today=()=>{let d=new Date;return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
 let data=JSON.parse(localStorage.getItem('biblia364')||'null')||{date:new Date(today()).toISOString().slice(0,10),read:{},dark:matchMedia('(prefers-color-scheme: dark)').matches},now=today()
@@ -322,7 +324,7 @@ $('dates').onsubmit=e=>{
 }
 function finishChange(reset){
  if(reset&&!confirm('¿Borrar todas las marcas y volver al 0 %? Esta acción no se puede deshacer.'))return
- if(reset){data.read={};filterIndex=2}
+ if(reset)data.read={}
  data.date=$('start').value
  save()
  $('choice').close()
@@ -347,31 +349,29 @@ $('list').onclick=e=>{
  $('ahead').showModal()
 }
 $('aheadLink').onclick=()=>$('ahead').close()
-let filterIndex=2
-$('tabs').onclick=e=>{
- if(!e.target.dataset.f)return
- filterIndex=Number(e.target.dataset.f)
- render()
- $('program').querySelector('.scrollPlan').scrollTop=0
+const planScroll=$('program').querySelector('.scrollPlan')
+const returnReading=$('returnReading')
+function updateReturnButton(){
+ const current=$('list').querySelector('.current')
+ if(!current||!$('program').open){returnReading.hidden=true;return}
+ const row=current.getBoundingClientRect(),view=planScroll.getBoundingClientRect()
+ returnReading.hidden=row.bottom>view.top&&row.top<view.bottom
 }
-const programPanel=$('program')
-let swipeStart=null
-programPanel.addEventListener('touchstart',e=>{
- swipeStart=e.touches.length===1 && e.target.closest('#tabs,.scrollPlan') ? e.touches[0] : null
-},{passive:true})
-programPanel.addEventListener('touchcancel',()=>{swipeStart=null})
-programPanel.addEventListener('touchend',e=>{
- const start=swipeStart
- swipeStart=null
- if(!start || e.touches.length)return
- const end=e.changedTouches[0]
- const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY
- if(Math.abs(dx)<48 || Math.abs(dx)<1.5*Math.abs(dy))return
- e.preventDefault()
- const tabs=Array.from($('tabs').children)
- const current=tabs.findIndex(tab=>Number(tab.dataset.f)===filterIndex)
- tabs[(current+(dx<0?1:-1)+tabs.length)%tabs.length].click()
-},{passive:false})
+function locateReading(){
+ const row=$('list').querySelector('.current')||$('list').lastElementChild
+ if(!row)return
+ const previous=row.previousElementSibling
+ const anchor=previous&&previous.offsetHeight+row.offsetHeight<=planScroll.clientHeight?previous:row
+ const offset=anchor.getBoundingClientRect().top-planScroll.getBoundingClientRect().top
+ planScroll.scrollTop+=offset
+ updateReturnButton()
+}
+returnReading.onclick=()=>{
+ locateReading()
+ $('list').querySelector('.current a')?.focus({preventScroll:true})
+}
+planScroll.addEventListener('scroll',updateReturnButton,{passive:true})
+new ResizeObserver(updateReturnButton).observe(planScroll)
 $('help').onclick=()=>{
  $('hint').hidden=!$('hint').hidden
  $('help').setAttribute('aria-expanded',String(!$('hint').hidden))
@@ -394,7 +394,7 @@ $('showPlan').onclick=()=>{
  now=today()
  $('program').showModal()
  render({openingPlan:true})
- $('program').querySelector('.scrollPlan').scrollTop=0
+
 }
 function collapseProgress(){
  const panel=$('progressDetails')
@@ -669,7 +669,7 @@ function drawArt(i){
 function render({openingPlan=false}={}){
 document.body.classList.toggle('dark',data.dark);$('theme').textContent=data.dark?'☀':'☾'
 let base=Date.parse(data.date),d=(now-base)/day,r=data.read,n=plan.filter((_,i)=>r[i]).length,late=plan.filter((_,i)=>i<d&&!r[i]).length
-if(openingPlan)filterIndex=late?1:2
+
 let date=(i,long=false)=>new Date(base+i*day).toLocaleDateString('es-ES',{timeZone:'UTC',day:'numeric',month:long?'long':'short',year:'numeric'})
 let url=i=>'https://www.jw.org/finder?wtlocale=S&bible='+plan[i][1].replace(/001$/, '000')+'&srcid=share'
 const {next:j,last}=limits()
@@ -694,27 +694,24 @@ $('stats').innerHTML=`
 </div>
 </details><div class="pair totals"><span>${n} de 364 lecturas</span>${late?'<button id=behind aria-haspopup=dialog>'+state+' ›</button>':'<strong class="'+(diff>0?'ahead':'')+'">'+state+'</strong>'}</div>`
 
-const rows=(f,group=false)=>{let previous
-const indices=Array.from(plan.keys())
-if(f===3)indices.reverse()
-return indices.map(i=>{
-const [title,id]=plan[i]
-if(![true,i<d&&!r[i],!r[i],r[i]][f])return ''
+const rows=group=>{let previous
+return plan.map(([title,id],i)=>{
+if(!group&&(i>=d||r[i]))return ''
 let b=+id.slice(0,2),color=['#bd95df','#9ac478','#6dbbb2','#82afd8','#bd95df','#efb25e','#f29879','#efbe41','#76b9ed','#ed939b','#bc998d'][[5,8,14,17,18,22,39,43,44,58,66].findIndex(v=>b<=v)]
 const heading=group&&previous!==b?'<h3 style="--c:'+color+'">'+(b===19?'Salmos':title.replace(/ [0-9]+[0-9–:]*$/,''))+'</h3>':''
 previous=b
 const locked=group&&!r[i]&&i!==j
 const control=locked?'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':check(i)
 const short=new Date(base+i*day).toLocaleDateString('es-ES',{timeZone:'UTC',day:'numeric',month:'short'})
-const content='<b>'+title+'</b><small title="'+date(i,true)+'">'+(group?short:date(i))+' · '+(r[i]?'Leído':i<d?'<strong class=late>Atrasada</strong>':i===d?'Hoy':'Próxima')+'</small>'
+const content='<b>'+title+'</b><small title="'+date(i,true)+'">'+(group?short:date(i))+' · '+(r[i]?'Leída':i<d?'<strong class=late>Atrasada</strong>':i===d?'<strong class=due>Hoy</strong>':'Próxima')+'</small>'
 const start=heading+'<article data-index="'+i+'" class="'+(i===j?'current':'')+'">'+(group?thumbnail(i):'')
 if(locked)return start+'<button class="locked" aria-haspopup="dialog" data-url="'+url(i)+'"><span>'+content+'</span>'+control+'</button></article>'
 return start+'<a style="--c:'+color+'" href="'+url(i)+'">'+content+'</a>'+control+'</article>'
-}).join('')||'<article>No hay lecturas en esta categoría.</article>'
+}).join('')
 }
 const popup=$('overdue')
 function refreshLate(){
- $('lateRows').innerHTML=late?rows(1):'<p>¡Ya no tienes lecturas atrasadas!</p>'
+ $('lateRows').innerHTML=late?rows(false):'<p>¡Ya no tienes lecturas atrasadas!</p>'
 }
 if(late)$('behind').onclick=()=>{
  refreshLate()
@@ -723,8 +720,10 @@ if(late)$('behind').onclick=()=>{
 }
 if(popup.open)refreshLate()
 if($('program').open){
- for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',Number(btn.dataset.f)===filterIndex)
- $('list').innerHTML=rows(filterIndex,true)
+ const prior=$('list').querySelector('.current')?.dataset.index
+ $('list').innerHTML=rows(true)
+ if(openingPlan||prior!==String(j))locateReading()
+ else updateReturnButton()
 }
 }
 const guide=$('installGuide'),guideFrame=$('guideFrame')
@@ -824,7 +823,6 @@ $('filePlan').onchange=async e=>{
  }catch{alert('No hay espacio para restaurar el respaldo. El plan actual se conserva.');return}
  data=next
  window.dispatchEvent(new Event("readingchange"))
- filterIndex=2
  render()
  returnPlan=false
  $('editor').close()

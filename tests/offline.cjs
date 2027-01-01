@@ -138,36 +138,35 @@ async function test(){
  assert(!hits.some(file=>file.endsWith('.webp')),'Se descargaron imágenes sin cambios')
  phase='off';if(chrome)await ctx.setOffline(true);await p.reload()
  assert.equal(await read(),before)
- for(const [days,label] of [[3,'Atrasadas'],[2,'Pendientes']]){
+ for(const days of [3,2]){
    await p.evaluate(days=>{data.date=new Date(today()-days*day).toISOString().slice(0,10)},days)
    await p.click('#showPlan')
-   assert.equal(await p.innerText('#tabs [aria-pressed=true]'),label)
-   assert.equal(await p.locator('#list article').count(),days===3?1:361)
-   if(days===2){
-     const swipe=async(dx,dy=0)=>p.evaluate(([dx,dy])=>{
-       const el=document.querySelector('.scrollPlan')
-       for(const type of ['touchstart','touchend']){
-         const event=new Event(type,{bubbles:true,cancelable:true})
-         event.touches=type==='touchstart'?[{clientX:150,clientY:200}]:[]
-         event.changedTouches=[{clientX:150+dx,clientY:200+dy}]
-         el.dispatchEvent(event)
-       }
-     },[dx,dy])
-     await swipe(55,150)
-     await swipe(20)
-     assert.equal(await p.innerText('#tabs [aria-pressed=true]'),'Pendientes')
-     for(const [dx,label] of [[90,'Todas'],[-90,'Pendientes'],[-90,'Atrasadas'],[-90,'Leídas'],[-90,'Todas'],[90,'Leídas']]){
-       await swipe(dx)
-       assert.equal(await p.innerText('#tabs [aria-pressed=true]'),label)
-     }
-   }
-   await p.tap('#tabs [data-f="3"]')
+   assert.equal(await p.locator('#tabs').count(),0)
+   assert.equal(await p.locator('#list article').count(),364)
+   assert.equal(await p.locator('#list .late').count(),days-2)
+   assert.equal(await p.locator('#list .due').count(),1)
+   assert.equal(await p.getAttribute('#list .current','data-index'),'2')
+   assert.equal(await p.locator('#list input:enabled').count(),2)
+   assert(!await p.isVisible('#returnReading'))
+   await p.evaluate(()=>planScroll.scrollTop=planScroll.scrollHeight)
+   await p.tap('#returnReading')
+   await p.waitForSelector('#returnReading',{state:'hidden'})
    await p.touchscreen.tap(3,3)
  }
+ await p.evaluate(()=>{data.read=Object.fromEntries(plan.map((_,i)=>[i,i<180]))})
+ await p.click('#showPlan')
+ assert(await p.evaluate(()=>Math.abs(document.querySelector('#list .current').getBoundingClientRect().top-planScroll.getBoundingClientRect().top)<80))
+ await p.evaluate(()=>planScroll.scrollTop=0)
+ await p.tap('#returnReading')
+ await p.waitForSelector('#returnReading',{state:'hidden'})
+ await p.evaluate(()=>{data.read=Object.fromEntries(plan.map((_,i)=>[i,true]));render()})
+ assert(!await p.isVisible('#returnReading'))
+ assert(await p.evaluate(()=>planScroll.scrollTop>0&&!document.querySelector('#list .current')))
+ await p.touchscreen.tap(3,3)
+ await p.evaluate(()=>{data=JSON.parse(localStorage.biblia364)})
  await p.evaluate(()=>{data.date='2025-01-01'})
  await p.click('#showPlan')
- assert.equal(await p.locator('#list article').count(),361)
- await p.tap('#tabs [data-f="3"]')
+ assert.equal(await p.locator('#list article').count(),364)
  assert(await p.isVisible('#program'))
  await p.touchscreen.tap(3,3)
  await p.click('#showPlan',{trial:true})
@@ -204,7 +203,6 @@ async function test(){
    drawArt(0)
  },catalog.length)
  await p.tap('#showPlan')
- await p.tap('#tabs [data-f="0"]')
  const thumb='#list .thumb[data-index="54"]'
  await p.locator(thumb).scrollIntoViewIfNeeded()
  const position=()=>p.evaluate(()=>document.querySelector('.scrollPlan').scrollTop)
@@ -261,7 +259,6 @@ async function test(){
  })
  await p.tap('#gallery form button')
  assert.equal(await position(),offset)
- assert.equal(await p.innerText('#tabs [aria-pressed=true]'),'Todas')
  assert.equal(await read(),after)
  await p.tap('#list article[data-index="54"] .locked')
  assert(await p.isVisible('#ahead'))
