@@ -17,7 +17,8 @@ const pw=require('playwright'),assert=require('node:assert/strict'),fs=require('
  })
  await p.goto('https://test.local/index.html')
  const guide=p.frameLocator('#guideFrame')
- if(steps){
+ if(device==='iPad')await guide.getByText('Ahora no').click()
+ else if(steps){
  await guide.locator('.primary').click()
  for(let i=1;i<=steps;i++){
  assert((await guide.locator('header').innerText()).includes('Paso '+i+' de '+steps))
@@ -30,6 +31,17 @@ const pw=require('playwright'),assert=require('node:assert/strict'),fs=require('
  await p.click('#cancel')
  await p.reload()
  assert(!await p.isVisible('#installGuide'))
+ assert.equal(await p.isVisible('#installHome'),Boolean(steps))
+ if(steps){
+ await p.click('#installHome')
+ assert((await guide.locator('header').innerText()).includes('Paso 1 de '+steps))
+ await p.click('#exitGuide')
+ assert(await p.isVisible('#installHome'))
+ if(device==='Android'){
+ await p.evaluate(()=>dispatchEvent(new Event('appinstalled')))
+ assert(!await p.isVisible('#installHome'))
+ }
+ }
  await p.click('#showPlan');await p.click('#settings');await p.click('#installHelp')
  await guide.locator('header').waitFor()
  await p.click('#exitGuide')

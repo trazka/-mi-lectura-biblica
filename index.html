@@ -140,8 +140,13 @@ body.dark main a{background:#e0ccff;color:#342050}
 #installGuide{padding:0;width:min(94vw,435px);max-height:90vh;max-height:90dvh;overflow:auto}
 #guideFrame{display:block;border:none;width:100%;height:360px;color-scheme:normal}
 #exitGuide{position:absolute;right:8px;top:6px;width:44px;height:44px;font-size:24px;border:none;padding:0}
+#installHome:not([hidden]){display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;color:var(--accent);font-size:16px;font-weight:600}
 </style>
 <header><span><img src="lectura-azul.png" width="36" height="36" alt="" style="border-radius:9px;vertical-align:middle"> Mi lectura bíblica</span><button id="theme" aria-label="Cambiar tema">☾</button></header>
+<button hidden type="button" id="installHome" aria-haspopup="dialog" aria-controls="installGuide">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+Cómo instalar la app
+</button>
 <div hidden id=updateNotice role=status><div class=pair style="padding:12px;background:var(--card);border-radius:14px"><small id=updateMsg>Nueva versión disponible</small><button id=updateBtn style="background:#694499;color:white">Actualizar aplicación</button></div></div>
 <dialog id=overdue aria-labelledby=lateHeading><div class=pair><h2 id=lateHeading>Lecturas atrasadas</h2><form method=dialog><button autofocus>Cerrar</button></form></div><div id=lateRows aria-live=polite></div></dialog>
 <dialog id=installGuide aria-label="Cómo instalar Mi lectura bíblica">
@@ -174,7 +179,7 @@ body.dark main a{background:#e0ccff;color:#342050}
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.9</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.10</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
@@ -718,7 +723,17 @@ const guide=$('installGuide'),guideFrame=$('guideFrame')
 const platformUA=navigator.userAgent
 const isTabletApple=/iPad/.test(platformUA)||(/Macintosh|MacIntel/.test(platformUA+' '+navigator.platform)&&navigator.maxTouchPoints>1)
 const mobileBrowser=isTabletApple||/iPhone|iPod|Android/.test(platformUA)
-const launchedFromIcon=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches
+const standaloneMode=matchMedia('(display-mode: standalone)')
+const launchedFromIcon=()=>navigator.standalone===true||standaloneMode.matches
+let installedHere=false
+function syncInstallButton(){
+ $('installHome').hidden=!mobileBrowser||launchedFromIcon()||installedHere
+}
+standaloneMode.addEventListener('change',syncInstallButton)
+addEventListener('pageshow',syncInstallButton)
+addEventListener('appinstalled',()=>{installedHere=true;syncInstallButton()})
+syncInstallButton()
+$('installHome').onclick=()=>openGuide(false)
 const guideSeen='biblia364-install-invite-v1'
 let pendingSetup=false
 function openGuide(invitation){
