@@ -49,8 +49,11 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #returnReading{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#694499;color:white;font-weight:600;border:none;font-size:15px;border-radius:24px;box-shadow:0 3px 12px #15102c45;white-space:nowrap;min-height:44px;padding:10px 17px}
 #program .scrollPlan{min-height:0;scroll-padding-bottom:55px;overflow-anchor:none}
 #program #info{padding-bottom:62px}
-#list .late{color:#b42241}
-.dark #list .late{color:#ffadb9}
+#list{--late-color:#bf2039}
+.dark #list{--late-color:#ff8996}
+#list .late{color:var(--late-color)}
+#program article:has(.late) input{border-color:var(--late-color)}
+#program article:has(.late) .locked svg{color:var(--late-color);opacity:1}
 #list .due{color:#205e99}
 .dark #list .due{color:#a7d4ff}
 #list article small:has(strong){opacity:1}
@@ -189,7 +192,7 @@ Cómo instalar la app
 </details>
 <div id=updates>
 <div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.13</small><small id=checkStatus role=status></small></div>
+<div class=pair><small id=installed>Versión 1.6.14</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>

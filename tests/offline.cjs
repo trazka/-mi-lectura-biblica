@@ -138,13 +138,25 @@ async function test(){
  assert(!hits.some(file=>file.endsWith('.webp')),'Se descargaron imágenes sin cambios')
  phase='off';if(chrome)await ctx.setOffline(true);await p.reload()
  assert.equal(await read(),before)
- for(const days of [3,2]){
+ for(const days of [6,3,2]){
    await p.evaluate(days=>{data.date=new Date(today()-days*day).toISOString().slice(0,10)},days)
    await p.click('#showPlan')
    assert.equal(await p.locator('#tabs, #help, #hint').count(),0)
    assert.equal(await p.locator('#list article').count(),364)
-   assert.equal(await p.locator('#list .late').count(),days-2)
+   assert.equal(await p.locator('#list .late').count(),days===6?3:days-2)
    assert.equal(await p.locator('#list .due').count(),1)
+   if(days===6)await p.evaluate(()=>{
+     const original=document.body.classList.contains('dark')
+     for(const dark of [false,true]){
+       document.body.classList.toggle('dark',dark)
+       const red=getComputedStyle(document.querySelector('#list .late')).color
+       const ring=getComputedStyle(document.querySelector('#list .current input'))
+       const lock=getComputedStyle(document.querySelector('#list .late').closest('article').nextElementSibling.querySelector('svg'))
+       const todayLock=document.querySelector('#list .due').closest('article').querySelector('svg')
+       if(ring.borderTopColor!==red||lock.color!==red||lock.opacity!=='1'||getComputedStyle(todayLock).color===red)throw Error('Indicadores de atraso')
+     }
+     document.body.classList.toggle('dark',original)
+   })
    assert.equal(await p.getAttribute('#list .current','data-index'),'2')
    assert.equal(await p.locator('#list input:enabled').count(),2)
    assert(await p.evaluate(()=>{const row=document.querySelector('#list .current').getBoundingClientRect(),view=planScroll.getBoundingClientRect();return row.top>=view.top-1&&row.bottom<=view.bottom+1}))
