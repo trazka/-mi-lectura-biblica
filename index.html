@@ -87,7 +87,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #ahead a,#ahead button{display:block;text-align:center;width:100%;padding:12px;border-radius:12px}
 #ahead a{background:#694499;color:white;margin:16px 0 8px}
 #editor{max-height:88dvh;overflow:auto}#editor h2{margin-top:0}
-#extras{border-top:1px solid var(--line);padding-top:2px;display:grid;gap:10px;font-size:14px}
+#extras{padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px}
 #backup summary{justify-content:space-between}#backup button{width:100%;margin-bottom:8px}
 #extras button{min-height:44px}#extras small:empty{display:none}
 
@@ -103,7 +103,17 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 #days button[aria-pressed=true]{background:#674599;color:white}
 @media(max-width:380px){#editor{padding:14px}}
 
-#updates{border-top:1px solid var(--line);margin-top:-8px}
+#extras>details,#updates,#installHelp{background:#f7f5fb;border:1px solid var(--line);border-radius:14px;padding:2px 12px}
+.dark #extras>*{background:#312d3c}
+#extras b,#installHelp,#dates label[for=pick]{display:flex;align-items:center;justify-content:flex-start;gap:9px;font-size:15px;font-weight:650;text-align:left}
+#extras svg,#dates label svg{flex:none}
+#extras #installHelp{min-height:50px;padding-block:8px}
+#extras details[open]{border-color:var(--accent);padding-bottom:10px}
+#extras details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+#extras #updates{padding-bottom:12px}
+#updates .pair:last-of-type{gap:8px}
+#extras #rStatus:not(:empty){padding-bottom:0}
+#backup button:last-of-type{margin-bottom:0}
 #checkUpdates{display:grid;place-items:center;background:none;border:none;width:44px;margin-right:-12px;color:var(--accent);padding:0}
 #checkStatus{display:flex;align-items:center;gap:6px}
 #checkStatus:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,currentColor)}
@@ -113,7 +123,7 @@ dialog{width:min(92%,380px);border:none;border-radius:20px;background:var(--card
 @keyframes rotateIcon{to{transform:rotate(360deg)}}}
 .scrollPlan{touch-action:pan-y pinch-zoom}
 #reminders summary{justify-content:space-between}
-#reminders{border-bottom:1px solid var(--line)}
+
 #rForm,#rDays{display:grid;gap:8px}
 #rDays{grid-template-columns:repeat(7,1fr);gap:2px}
 #rDays button{padding:0;min-width:0}
@@ -168,16 +178,16 @@ Cómo instalar la app
 <div id=guideHint role=status></div>
 </div>
 </dialog>
-<dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=pick>Fecha de inicio</label><button id=pick type=button aria-controls=calendar></button>
+<dialog id=editor aria-labelledby=heading><form id=dates><h2 id=heading></h2><label for=pick><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 15h3"/></svg>Fecha de inicio</label><button id=pick type=button aria-controls=calendar></button>
 <div id=calendar hidden>
 <div id=monthBar><button type=button id=prevMonth aria-label="Mes anterior">‹</button><select id=month aria-label=Mes></select><input type=number inputmode=numeric min=1900 max=9998 id=year aria-label=Año><button type=button id=nextMonth aria-label="Mes siguiente">›</button></div>
 <div id=week aria-hidden=true><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div id=days></div>
 <button type=button id=closeCalendar>Volver sin cambiar</button></div>
 <input hidden type=date required id=start min="1900-01-01" max="9998-12-31"><p id=notice></p><nav id=dateActions><button type=button id=cancel>Cancelar</button><button id=apply>Guardar</button></nav></form>
 <div id=extras>
-<button type=button id=installHelp>Cómo instalar la aplicación</button>
+<button type=button id=installHelp><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Cómo instalar la aplicación</button>
 <details id=reminders>
-<summary><b>Recordatorios</b></summary>
+<summary><b><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a6 6 0 0 0-12 0c0 5-2 5-2 7h16c0-2-2-2-2-7M10 20q2 3 4 0M12 2v2"/></svg>Recordatorios</b></summary>
 <div id=rForm hidden>
 <label>Hora local <select id=rTime></select></label>
 <div id=rDays aria-label="Días de la semana" role=group></div>
@@ -186,14 +196,14 @@ Cómo instalar la app
 </div>
 <small id=rStatus role=status></small>
 </details>
-<details id=backup><summary><b>Respaldo del plan</b></summary>
+<details id=backup><summary><b><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg>Respaldo del plan</b></summary>
 <button id=exportPlan>Exportar respaldo</button>
 <button id=importPlan>Importar respaldo</button>
 <input hidden type=file id=filePlan accept=".json,application/json">
 </details>
 <div id=updates>
-<div class=pair><b>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
-<div class=pair><small id=installed>Versión 1.6.18</small><small id=checkStatus role=status></small></div>
+<div class=pair><b><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>Actualizaciones</b><button id=checkUpdates aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
+<div class=pair><small id=installed>Versión 1.6.19</small><small id=checkStatus role=status></small></div>
 <button hidden id=installNow>Actualizar</button>
 </div>
 </div></dialog>
