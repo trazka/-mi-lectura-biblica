@@ -54,6 +54,37 @@ span.target{display:inline-flex;padding:6px;min-width:32px;justify-content:cente
 .bubble{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:5px}
 .bubble b{border-radius:12px;width:40px;height:40px;display:grid;place-items:center;color:white;font-size:23px}
 @media(max-width:355px){section{padding:12px}figure{font-size:13px}nav{font-size:14px}.url{font-size:12px}}
+figure.ios{background:#1c1c1e;color:white;padding:0;overflow:hidden;font:15px -apple-system,system-ui,sans-serif}
+.ios .target{background:#ffffff10;color:white;box-shadow:0 0 0 3px #ffcc54}
+.iosPage,.iosConfirm,.expanded,.more{width:100%;text-align:left}
+.iosPage{background:linear-gradient(#14131a88,#191824b0),url(dia-001.webp) center/cover #21344a;padding:18px 8px 28px}
+.iosPage .app{margin:10px 6px 82px}
+.safari,.safari>div,.safari>span,.top,.toggle,.name,.iosLine,.tools{display:flex;align-items:center;justify-content:space-between}
+.safari .hand{width:30px}.safari{gap:5px;font-size:23px}
+.safari>div,.safari>span,.glass,.more{background:#464959a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffff36;border-radius:32px}
+.safari>span{justify-content:center;width:36px;height:36px}
+.safari>div{font-size:19px;height:40px;flex:1;padding:0 7px}
+.safari b{font-size:clamp(11px,3.6vw,14px)}
+.ios .target svg:not(.hand),.iosLine svg{width:20px;height:20px}
+.glass,.group{padding:6px 9px;border-radius:22px;margin:auto;max-width:258px}
+.glass .iosLine:first-child,.glass .iosLine:nth-child(4){border-bottom:1px solid #ffffff30}
+.iosLine{gap:9px;justify-content:start;padding:9px 6px;font-size:14px}
+.iosLine.target .hand{top:54%;right:8px}
+.tools{align-items:start;padding:10px 2px 14px;gap:0}
+.tile{flex:1;text-align:center;font-size:clamp(10px,3vw,13px)}
+.tile>div{margin:0 auto 7px;display:grid;place-items:center;width:47px;height:47px;border-radius:50%;background:#ffffff20}
+.tile .hand{top:36%;right:-10px;width:26px}
+.more{padding:23px 0;background:linear-gradient(145deg,#414454,#212027)}
+.expanded{padding:0 10px 34px}
+.group{max-width:none;background:#48484a}
+.iosConfirm{padding-bottom:32px}
+.top,.toggle,.name{padding:12px 9px;gap:5px;font-size:clamp(12px,3.6vw,15px)}
+.top>span:first-child{background:#333336;border-radius:50%;font-size:22px;width:34px;text-align:center;padding:2px}
+.top .ok{background:#428bfa;padding:9px;border-radius:25px;font-weight:600}
+.toggle,.name{background:#262629;border-block:1px solid #38383a}
+.name{justify-content:start;gap:10px;margin-bottom:22px}
+.name small{display:block;margin-top:7px;color:#aaa}
+.toggle .target{padding:1px;border-radius:20px}
 </style>
 <main>
 <nav><button id="ios" onclick="start(false)">iPhone</button><button id="android" onclick="start(true)">Android</button><button id="theme" onclick="toggleTheme()">Tema</button></nav>
@@ -79,16 +110,21 @@ const logo='<div class="app">'+icon+' Mi lectura bíblica</div>'
 const url='<span class="url">trazka.github.io</span>'
 const appRow='<div class="row">'+icon+'<div style="flex:1">Mi lectura bíblica<br><span class="small">trazka.github.io</span></div></div>'
 const setting='<span class="switch"></span>'
-const confirm=on=>sheet('<div class="bar">× <b>Agregar a Inicio</b>'+(on?hit('<b class="blue">Agregar</b>'):'<b class="blue">Agregar</b>')+'</div>'+appRow+row('Abrir como app web',setting,!on))
-const sharing='<div class="strip"></div>'+appRow+'<div class="row">'+[['AirDrop','#168af1','◎'],['Mensajes','#24b748','●'],['Mail','#188cfa','✉'],['Más','#8d8f99','•••']].map(([l,c,i])=>'<div class="bubble"><b style="background:'+c+'">'+i+'</b>'+l+'</div>').join('')+'</div>'
+const iosConfirm=final=>'<div class="iosConfirm"><div class="top"><span>×</span><b>Agregar a Inicio</b><span class="ok '+(final?'target':'')+'">Agregar'+(final?hand:'')+'</span></div><div class="name">'+icon+'<div>Mi lectura<br><small>trazka.github.io</small></div></div><div class="toggle">Abrir como app web '+(final?setting:hit(setting))+'</div></div>'
+const tile=(graphic,label,active=false)=>'<div class="tile"><div class="'+(active?'target':'')+'">'+graphic+(active?hand:'')+'</div>'+label+'</div>'
+const tools=expanded=>'<div class="tools">'+tile(svg('M4 15H2V2H13V6 M7 7H17L22 12V22H7Z M16 7V13H22'),'Copiar')+tile(svg('M5 2H19V22L12 17L5 22Z'),'Agregar a<br>Marcadores')+tile(svg('M0 12H2 M10 12Q12 10 14 12 M22 12H24 M2 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M14 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0'),'Agregar<br>a Lecturas')+tile(svg(expanded?'M5 16L12 9L19 16':'M5 9L12 16L19 9'),expanded?'Ver menos':'Ver más',!expanded)+'</div>'
+const iosLine=(ic,title,on=false)=>'<div class="iosLine '+(on?'target':'')+'">'+ic+title+(on?hand:'')+'</div>'
+const book=svg('M2 5Q7 2 12 5Q17 2 22 5V20Q17 17 12 20Q7 17 2 20Z M12 5V20')
+const bookmark=svg('M5 2H19V22L12 17L5 22Z')
+const find=svg('M3 18V2H18V10 M6 6H15 M6 9H12 M18 18L22 22 M10 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0')
 const home=['Busca el icono de Mi lectura','Vuelve a la pantalla de inicio y toca el libro con la marca verde. Si usas Android, también puede estar en la lista de aplicaciones.','<div>'+hit(icon.replace('class="icon"','class="icon" style="width:60px;border-radius:15px"'))+'Mi lectura</div>']
 const apple=[
- ['Abre el menú de Safari','Abre la página en Safari. Toca los tres puntos junto a la dirección. Si ves el botón del menú de página, tócalo. Si ya ves Compartir, puedes ir directo a ese paso.',logo+bar('〈 '+menu+url+' ⟳ '+hit('•••'))+ '<div class="small">Otra disposición de Safari</div>'+bar('〈　〉'+share+'　▤　▢')],
- ['Toca Compartir','Busca el cuadrado con una flecha hacia arriba. Este botón también sirve para agregar la app a tu pantalla.',sheet(row('Nueva pestaña','＋')+row('Favoritos','☆')+row('Compartir…',share,true))],
- ['Desliza hacia arriba','En el menú que se abre, desliza el dedo hacia arriba sobre la lista de acciones. Así verás más opciones.',sheet(sharing+row('Copiar','▢')+'<b class="blue">↑　Desliza hacia arriba</b>')],
- ['Toca Agregar a Inicio','Busca el signo + dentro de un cuadrado. En algunos iPhone dice «Añadir a pantalla de inicio».',sheet(row('Agregar a la lista de lectura','◯◯')+row('Agregar marcador','☆')+row('Agregar a Inicio',add,true))],
- ['Revisa el interruptor','Si aparece «Abrir como app web», déjalo en verde. Si está apagado, tócalo. Si no lo ves, continúa.',confirm(false)],
- ['Confirma en Safari','Toca «Agregar» arriba a la derecha. En algunas versiones dice «Añadir» o aparece una marca de verificación.',confirm(true)],home]
+ ['Abre el menú de Safari','En la barra de abajo, toca las tres líneas a la izquierda de la dirección. Si la barra está oculta, desliza hacia abajo para verla.', '<div class="iosPage">'+logo+'<div class="safari"><span>‹</span><div>'+hit(svg('M3 5H21 M3 12H21 M3 19H14'))+'<b>trazka.github.io</b>↻</div><span>'+svg('M9 16H3V3H16V9 M9 9H22V22H9Z')+'</span></div></div>'],
+ ['Toca Compartir','Está debajo de «Pedirle a Siri». Busca el cuadrado con la flecha hacia arriba.', '<div class="iosPage"><div class="glass">'+iosLine('◉','Pedirle a Siri')+iosLine(share,'Compartir',true)+iosLine(bookmark,'Agregar a Marcadores')+iosLine(book,'Agregar marcador a…')+iosLine(find,'Buscar en la página')+'</div></div>'],
+ ['Toca Ver más','Busca la flecha hacia abajo en la esquina inferior derecha. Si ya dice «Ver menos», continúa al siguiente paso.', '<div class="more">'+tools(false)+'</div>'],
+ ['Toca Agregar a Inicio','En la lista que se abrió, busca el signo + debajo de «Buscar en la página». Desliza hacia arriba si hace falta.', '<div class="expanded">'+tools(true)+'<div class="group">'+iosLine(book,'Agregar marcador a…')+iosLine('☆','Agregar a Favoritos')+iosLine('▧','Agregar a nota rápida')+iosLine(find,'Buscar en la página')+iosLine(add,'Agregar a Inicio',true)+'</div></div>'],
+ ['Revisa el interruptor','Deja «Abrir como app web» en verde. Si está apagado, tócalo. Puedes conservar el nombre «Mi lectura».',iosConfirm(false)],
+ ['Toca Agregar','Toca el botón azul «Agregar» arriba a la derecha. La palomita azul del teclado solo confirma el nombre.',iosConfirm(true)],home]
 const edit=[
  ['Busca Editar acciones','Desliza hacia arriba hasta el final de la lista y toca «Editar acciones».',sheet(row('Imprimir','▤')+row('Editar acciones…','',true))],
  ['Añade la opción','Toca el signo + junto a «Agregar a Inicio» y confirma con OK, Listo o la marca de verificación. Después vuelve a buscarla en la lista.',sheet(row('Editar acciones','<b class="blue">OK</b>')+row('Agregar a la lista de lectura')+row('⊕　Agregar a Inicio',add,true))]]
@@ -131,15 +167,8 @@ function go(n){
  if(step===apple[3]&&!steps.includes(edit[0]))alt='<button class="extra" onclick="branch()">No veo Agregar a Inicio</button>'
  if(step===chrome[1])alt='<button class="extra" onclick="go(3)">Veo Instalar aplicación</button>'
  if(step===chrome[2]||step===chrome[1])alt+='<button class="extra" onclick="branch()">Solo veo Crear acceso directo</button>'
- $('screen').innerHTML='<header>'+(android?'Chrome':'Safari')+' · Paso '+(i+1)+' de '+steps.length+'<button aria-label="Cerrar" onclick="closeDemo()">×</button></header><figure class="'+(android?'android ':'')+(last?'home':'')+'">'+step[2]+'</figure><h1>'+step[0]+'</h1><p>'+(!android&&last?step[1].split(' Si usas')[0]:step[1])+'</p><div class="actions"><button onclick="go(i-1)">Atrás</button><button class="primary" onclick="go(i+1)">'+(last?'Entendido':'Siguiente')+'</button></div>'+alt
+ $('screen').innerHTML='<header>'+(android?'Chrome':'Safari')+' · Paso '+(i+1)+' de '+steps.length+'<button aria-label="Cerrar" onclick="closeDemo()">×</button></header><figure class="'+(android?'android ':apple.includes(step)&&!last?'ios ':'')+(last?'home':'')+'">'+step[2]+'</figure><h1>'+step[0]+'</h1><p>'+(!android&&last?step[1].split(' Si usas')[0]:step[1])+'</p><div class="actions"><button onclick="go(i-1)">Atrás</button><button class="primary" onclick="go(i+1)">'+(last?'Entendido':'Siguiente')+'</button></div>'+alt
  document.querySelectorAll('.target').forEach(el=>el.onclick=()=>go(i+1))
- if(step===apple[2]){
-   const fig=document.querySelector("figure")
-   let y
-   fig.style.touchAction="pan-x pinch-zoom"
-   fig.ontouchstart=e=>{y=e.touches[0].clientY}
-   fig.ontouchend=e=>{if(y-e.changedTouches[0].clientY>35)go(i+1)}
- }
  window.scrollTo(0,0)
 }
 if(matchMedia('(prefers-color-scheme:dark)').matches)toggleTheme()
